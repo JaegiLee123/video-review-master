@@ -1,0 +1,151 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="utf-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
+<meta name="theme-color" content="#070a10" />
+<title>ONE FOR ALL — 영상 검수 마스터링크</title>
+<style>
+[hidden] { display: none !important; }
+* { box-sizing: border-box; }
+html, body {
+  margin: 0;
+  padding: 0;
+  min-height: 100dvh;
+  background: #070a10;
+  color: #f3f6fc;
+  font-family: "Pretendard", -apple-system, BlinkMacSystemFont, "Apple SD Gothic Neo", "Malgun Gothic", sans-serif;
+  display: grid;
+  place-items: center;
+  padding: 20px;
+  word-break: keep-all;
+}
+.card {
+  width: 100%;
+  max-width: 430px;
+  background: #0f1523;
+  border: 1px solid rgba(255, 255, 255, 0.12);
+  border-radius: 18px;
+  padding: 26px 22px;
+  text-align: center;
+  box-shadow: 0 24px 70px rgba(0, 0, 0, 0.65);
+}
+.logo {
+  width: 52px;
+  height: 52px;
+  margin: 0 auto 14px;
+  border-radius: 14px;
+  background: linear-gradient(135deg, #0ea5e9 0%, #6366f1 100%);
+  display: grid;
+  place-items: center;
+  box-shadow: 0 0 28px rgba(56, 189, 248, 0.35);
+}
+h1 { margin: 0 0 8px; font-size: 19px; font-weight: 800; letter-spacing: -0.02em; }
+p { margin: 0 0 16px; font-size: 13.5px; color: #94a3b8; line-height: 1.55; }
+.spinner {
+  width: 30px;
+  height: 30px;
+  margin: 6px auto 14px;
+  border: 3px solid rgba(56, 189, 248, 0.22);
+  border-top-color: #38bdf8;
+  border-radius: 50%;
+  animation: spin 0.85s linear infinite;
+}
+@keyframes spin { to { transform: rotate(360deg); } }
+.meta {
+  font-size: 12px;
+  color: #64748b;
+  margin-top: 10px;
+  font-variant-numeric: tabular-nums;
+}
+.actions {
+  display: flex;
+  flex-direction: column;
+  gap: 9px;
+  margin-top: 16px;
+}
+.btn {
+  width: 100%;
+  min-height: 46px;
+  border-radius: 11px;
+  border: none;
+  font-size: 14px;
+  font-weight: 800;
+  cursor: pointer;
+  text-decoration: none;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+}
+.btn-primary { background: #38bdf8; color: #031521; }
+.btn-ghost { background: #161f33; color: #cbd5e1; border: 1px solid rgba(255,255,255,0.1); }
+</style>
+</head>
+<body>
+  <main class="card">
+    <div class="logo" aria-hidden="true">
+      <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><polygon points="6 4 20 12 6 20 6 4"/></svg>
+    </div>
+    <h1 id="title">영상 검수 마스터 허브 연결 중…</h1>
+    <div id="spinner" class="spinner"></div>
+    <p id="desc">최신 보안 터널 주소를 확인하고 검수 화면으로 바로 이동합니다.</p>
+    <div id="offlineBox" class="actions" hidden>
+      <button id="btnRetry" class="btn btn-primary" type="button">지금 다시 연결</button>
+      <a class="btn btn-ghost" href="http://127.0.0.1:8890/">같은 PC라면 로컬 직결 열기 (8890)</a>
+    </div>
+    <div id="meta" class="meta"></div>
+  </main>
+
+<script>
+(() => {
+  const $ = (id) => document.getElementById(id);
+
+  async function fetchWithTimeout(url, ms = 6500) {
+    const ctrl = new AbortController();
+    const timer = setTimeout(() => ctrl.abort(), ms);
+    try {
+      return await fetch(url, { cache: "no-store", signal: ctrl.signal });
+    } finally {
+      clearTimeout(timer);
+    }
+  }
+
+  async function connect() {
+    $("spinner").hidden = false;
+    $("offlineBox").hidden = true;
+    $("title").textContent = "영상 검수 마스터 허브 연결 중…";
+    $("desc").textContent = "최신 보안 터널 주소를 확인하고 검수 화면으로 바로 이동합니다.";
+
+    try {
+      const liveRes = await fetchWithTimeout(`./live.json?t=${Date.now()}`, 6000);
+      if (!liveRes.ok) throw new Error("live.json 응답 없음");
+      const live = await liveRes.json();
+      const base = (live.tunnel_url || "").replace(/\/+$/, "");
+      if (live.updated_at) {
+        $("meta").textContent = `최근 터널 갱신: ${live.updated_at}`;
+      }
+      if (!base || !base.startsWith("https://")) {
+        throw new Error("활성 터널이 아직 등록되지 않았습니다.");
+      }
+
+      const healthRes = await fetchWithTimeout(`${base}/api/health?t=${Date.now()}`, 7000);
+      if (!healthRes.ok) throw new Error(`서버 응답 코드 ${healthRes.status}`);
+
+      const target = `${base}/${window.location.search || ""}${window.location.hash || ""}`;
+      $("title").textContent = "연결 성공! 이동 중…";
+      window.location.replace(target);
+    } catch (err) {
+      $("spinner").hidden = true;
+      $("offlineBox").hidden = false;
+      $("title").textContent = "작업 PC 검수 서버 대기 중";
+      $("desc").textContent = "작업 PC가 절전 중이거나 터널을 재연결하는 중입니다. PC가 켜지면 10초 내 자동 연결됩니다.";
+      setTimeout(connect, 8000);
+    }
+  }
+
+  $("btnRetry").addEventListener("click", connect);
+  connect();
+})();
+</script>
+</body>
+</html>
