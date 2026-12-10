@@ -4,148 +4,2304 @@
 <meta charset="utf-8" />
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
 <meta name="theme-color" content="#070a10" />
+<meta name="apple-mobile-web-app-capable" content="yes" />
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
 <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' rx='16' fill='%230ea5e9'/%3E%3Cpolygon points='24,18 48,32 24,46' fill='%23fff'/%3E%3C/svg%3E" />
-<title>ONE FOR ALL — 영상 검수 마스터링크</title>
+<title>ONE FOR ALL — 영상 검수 마스터 허브</title>
 <style>
 [hidden] { display: none !important; }
-* { box-sizing: border-box; }
+:root {
+  --bg: #070a10;
+  --bg-2: #0d121d;
+  --card: #121928;
+  --card-hover: #172136;
+  --elev: #1a243a;
+  --line: rgba(255, 255, 255, 0.09);
+  --line-strong: rgba(255, 255, 255, 0.18);
+  --text: #f3f6fc;
+  --muted: #94a3b8;
+  --dim: #64748b;
+  --cyan: #38bdf8;
+  --cyan-soft: rgba(56, 189, 248, 0.15);
+  --amber: #f59e0b;
+  --amber-soft: rgba(245, 158, 11, 0.16);
+  --green: #22c55e;
+  --green-soft: rgba(34, 197, 94, 0.16);
+  --rose: #f43f5e;
+  --rose-soft: rgba(244, 63, 94, 0.16);
+  --violet: #a78bfa;
+  --violet-soft: rgba(167, 139, 250, 0.16);
+  --radius: 14px;
+  --radius-sm: 10px;
+  --safe-t: env(safe-area-inset-top, 0px);
+  --safe-b: env(safe-area-inset-bottom, 0px);
+  --safe-l: env(safe-area-inset-left, 0px);
+  --safe-r: env(safe-area-inset-right, 0px);
+}
+* { box-sizing: border-box; -webkit-tap-highlight-color: transparent; }
 html, body {
   margin: 0;
   padding: 0;
-  min-height: 100dvh;
-  background: #070a10;
-  color: #f3f6fc;
-  font-family: "Pretendard", -apple-system, BlinkMacSystemFont, "Apple SD Gothic Neo", "Malgun Gothic", sans-serif;
-  display: grid;
-  place-items: center;
-  padding: 20px;
+  background: var(--bg);
+  color: var(--text);
+  font-family: "Pretendard", "SUIT", -apple-system, BlinkMacSystemFont, "Apple SD Gothic Neo", "Malgun Gothic", sans-serif;
   word-break: keep-all;
+  overflow-x: hidden;
+  touch-action: pan-y;
+  -webkit-font-smoothing: antialiased;
 }
-.card {
-  width: 100%;
-  max-width: 430px;
-  background: #0f1523;
-  border: 1px solid rgba(255, 255, 255, 0.12);
-  border-radius: 18px;
-  padding: 26px 22px;
-  text-align: center;
-  box-shadow: 0 24px 70px rgba(0, 0, 0, 0.65);
+button, input, textarea, select {
+  font-family: inherit;
+  color: inherit;
 }
-.logo {
-  width: 52px;
-  height: 52px;
-  margin: 0 auto 14px;
-  border-radius: 14px;
+button {
+  cursor: pointer;
+  border: none;
+  background: none;
+}
+
+/* ── Top Sticky Header ─────────────────────────────────────────────────── */
+.topbar {
+  position: sticky;
+  top: 0;
+  z-index: 40;
+  background: rgba(7, 10, 16, 0.88);
+  backdrop-filter: blur(14px);
+  -webkit-backdrop-filter: blur(14px);
+  border-bottom: 1px solid var(--line);
+  padding: calc(10px + var(--safe-t)) max(14px, var(--safe-r)) 10px max(14px, var(--safe-l));
+}
+.topbar-inner {
+  max-width: 1440px;
+  margin: 0 auto;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+}
+.brand {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  min-width: 0;
+}
+.brand-mark {
+  width: 36px;
+  height: 36px;
+  border-radius: 10px;
   background: linear-gradient(135deg, #0ea5e9 0%, #6366f1 100%);
   display: grid;
   place-items: center;
-  box-shadow: 0 0 28px rgba(56, 189, 248, 0.35);
+  flex-shrink: 0;
+  box-shadow: 0 0 20px rgba(56, 189, 248, 0.25);
 }
-h1 { margin: 0 0 8px; font-size: 19px; font-weight: 800; letter-spacing: -0.02em; }
-p { margin: 0 0 16px; font-size: 13.5px; color: #94a3b8; line-height: 1.55; }
-.spinner {
-  width: 30px;
-  height: 30px;
-  margin: 6px auto 14px;
-  border: 3px solid rgba(56, 189, 248, 0.22);
-  border-top-color: #38bdf8;
+.brand-title {
+  font-size: 15px;
+  font-weight: 800;
+  letter-spacing: -0.02em;
+  line-height: 1.2;
+  white-space: nowrap;
+}
+.brand-sub {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  font-size: 11px;
+  color: var(--muted);
+  white-space: nowrap;
+}
+.live-dot {
+  width: 7px;
+  height: 7px;
   border-radius: 50%;
-  animation: spin 0.85s linear infinite;
+  background: var(--green);
+  box-shadow: 0 0 8px var(--green);
+  flex-shrink: 0;
 }
-@keyframes spin { to { transform: rotate(360deg); } }
-.meta {
-  font-size: 12px;
-  color: #64748b;
-  margin-top: 10px;
-  font-variant-numeric: tabular-nums;
+.top-actions {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  flex-shrink: 0;
 }
-.actions {
+.btn-top {
+  min-height: 40px;
+  padding: 0 12px;
+  border-radius: 10px;
+  background: var(--card);
+  border: 1px solid var(--line);
+  font-size: 13px;
+  font-weight: 600;
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  white-space: nowrap;
+  transition: background 0.15s, border-color 0.15s;
+}
+.btn-top:hover { background: var(--card-hover); border-color: var(--line-strong); }
+.btn-top.has-open {
+  background: var(--rose-soft);
+  border-color: rgba(244, 63, 94, 0.45);
+  color: #fda4af;
+}
+.btn-top .badge-cnt {
+  background: var(--rose);
+  color: #fff;
+  font-size: 11px;
+  font-weight: 800;
+  padding: 1px 6px;
+  border-radius: 99px;
+}
+
+/* ── Main Container & Filters ──────────────────────────────────────────── */
+.wrap {
+  max-width: 1440px;
+  margin: 0 auto;
+  padding: 14px max(14px, var(--safe-r)) calc(36px + var(--safe-b)) max(14px, var(--safe-l));
+}
+.kpi-strip {
+  display: grid;
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+  gap: 10px;
+  margin-bottom: 14px;
+}
+.kpi {
+  background: var(--bg-2);
+  border: 1px solid var(--line);
+  border-radius: 12px;
+  padding: 10px 12px;
+}
+.kpi-label {
+  font-size: 11px;
+  color: var(--muted);
+  white-space: nowrap;
+}
+.kpi-val {
+  margin-top: 3px;
+  font-size: 20px;
+  font-weight: 800;
+  letter-spacing: -0.02em;
+  white-space: nowrap;
+}
+.kpi-val.cyan { color: var(--cyan); }
+.kpi-val.rose { color: #fb7185; }
+.kpi-val.green { color: #4ade80; }
+
+.toolbar {
   display: flex;
   flex-direction: column;
-  gap: 9px;
-  margin-top: 16px;
+  gap: 10px;
+  margin-bottom: 16px;
 }
-.btn {
+.toolbar-row {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+  flex-wrap: wrap;
+}
+.seg-tabs {
+  display: inline-flex;
+  background: var(--bg-2);
+  border: 1px solid var(--line);
+  border-radius: 12px;
+  padding: 3px;
+  gap: 3px;
+  max-width: 100%;
+  overflow-x: auto;
+  scrollbar-width: none;
+}
+.seg-tabs::-webkit-scrollbar { display: none; }
+.seg-btn {
+  min-height: 38px;
+  padding: 0 14px;
+  border-radius: 9px;
+  font-size: 13px;
+  font-weight: 700;
+  color: var(--muted);
+  white-space: nowrap;
+  transition: all 0.15s;
+}
+.seg-btn.active {
+  background: var(--cyan);
+  color: #03131d;
+}
+.search-box {
+  position: relative;
+  flex: 1 1 220px;
+  max-width: 360px;
+}
+.search-box input {
   width: 100%;
-  min-height: 46px;
+  min-height: 44px;
+  background: var(--bg-2);
+  border: 1px solid var(--line);
   border-radius: 11px;
-  border: none;
+  padding: 0 14px 0 38px;
   font-size: 14px;
-  font-weight: 800;
+  outline: none;
+}
+.search-box input:focus { border-color: var(--cyan); }
+.search-box svg {
+  position: absolute;
+  left: 12px;
+  top: 50%;
+  transform: translateY(-50%);
+  color: var(--dim);
+  pointer-events: none;
+}
+.chip-row {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  overflow-x: auto;
+  padding-bottom: 2px;
+  scrollbar-width: none;
+}
+.chip-row::-webkit-scrollbar { display: none; }
+.chip-sep {
+  width: 1px;
+  height: 18px;
+  background: var(--line);
+  flex-shrink: 0;
+  margin: 0 2px;
+}
+.chip {
+  min-height: 36px;
+  padding: 0 12px;
+  border-radius: 99px;
+  background: var(--bg-2);
+  border: 1px solid var(--line);
+  color: var(--muted);
+  font-size: 12px;
+  font-weight: 600;
+  white-space: nowrap;
+  flex-shrink: 0;
+  transition: all 0.15s;
+}
+.chip.active {
+  background: var(--cyan-soft);
+  border-color: rgba(56, 189, 248, 0.55);
+  color: #bae6fd;
+}
+.chip.rose.active {
+  background: var(--rose-soft);
+  border-color: rgba(244, 63, 94, 0.55);
+  color: #fda4af;
+}
+.chip.green.active {
+  background: var(--green-soft);
+  border-color: rgba(34, 197, 94, 0.55);
+  color: #86efac;
+}
+
+/* ── Project Cards Grid ────────────────────────────────────────────────── */
+.grid {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 14px;
+}
+.card {
+  background: var(--card);
+  border: 1px solid var(--line);
+  border-radius: var(--radius);
+  overflow: hidden;
+  display: flex;
+  flex-direction: column;
+  transition: transform 0.16s, border-color 0.16s, background 0.16s;
+}
+.card:hover {
+  border-color: rgba(56, 189, 248, 0.4);
+  background: var(--card-hover);
+  transform: translateY(-2px);
+}
+.card-thumb {
+  position: relative;
+  width: 100%;
+  aspect-ratio: 16 / 9;
+  background: #05070c;
+  overflow: hidden;
   cursor: pointer;
-  text-decoration: none;
+}
+.card-thumb img.bg-cover {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  display: block;
+}
+.card-thumb.is-shorts img.bg-blur {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  filter: blur(18px) brightness(0.42);
+  transform: scale(1.15);
+}
+.card-thumb.is-shorts img.fg-portrait {
+  position: relative;
+  z-index: 1;
+  height: 100%;
+  width: auto;
+  max-width: 100%;
+  margin: 0 auto;
+  display: block;
+  object-fit: contain;
+  box-shadow: 0 0 24px rgba(0, 0, 0, 0.75);
+}
+.thumb-placeholder {
+  width: 100%;
+  height: 100%;
+  display: grid;
+  place-items: center;
+  color: var(--dim);
+  font-size: 13px;
+}
+.thumb-badges-tl {
+  position: absolute;
+  top: 8px;
+  left: 8px;
+  z-index: 2;
+  display: flex;
+  align-items: center;
+  gap: 5px;
+}
+.thumb-badges-tr {
+  position: absolute;
+  top: 8px;
+  right: 8px;
+  z-index: 2;
+  display: flex;
+  align-items: center;
+  gap: 5px;
+}
+.thumb-badges-bl {
+  position: absolute;
+  bottom: 8px;
+  left: 8px;
+  z-index: 2;
+  display: flex;
+  align-items: center;
+  gap: 5px;
+}
+.thumb-dur {
+  position: absolute;
+  bottom: 8px;
+  right: 8px;
+  z-index: 2;
+  background: rgba(5, 8, 14, 0.84);
+  border: 1px solid rgba(255, 255, 255, 0.14);
+  color: #f8fafc;
+  font-size: 11px;
+  font-weight: 700;
+  padding: 2px 7px;
+  border-radius: 6px;
+  font-variant-numeric: tabular-nums;
+  white-space: nowrap;
+}
+.pill {
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  padding: 3px 8px;
+  border-radius: 6px;
+  font-size: 11px;
+  font-weight: 800;
+  white-space: nowrap;
+  backdrop-filter: blur(8px);
+}
+.pill.fmt-long { background: rgba(14, 165, 233, 0.88); color: #02131d; }
+.pill.fmt-short { background: rgba(168, 85, 247, 0.9); color: #fff; }
+.pill.ver { background: rgba(7, 10, 16, 0.88); border: 1px solid rgba(56, 189, 248, 0.65); color: #7dd3fc; }
+.pill.agent-claude { background: rgba(245, 158, 11, 0.9); color: #1f1300; }
+.pill.agent-gemini { background: rgba(56, 189, 248, 0.9); color: #021420; }
+.pill.agent-codex { background: rgba(34, 197, 94, 0.9); color: #031c0d; }
+.pill.agent-studio { background: rgba(30, 41, 59, 0.9); color: #cbd5e1; border: 1px solid rgba(255,255,255,0.14); }
+.pill.st-pending { background: rgba(15, 23, 42, 0.88); color: #cbd5e1; border: 1px solid rgba(255,255,255,0.16); }
+.pill.st-changes { background: rgba(244, 63, 94, 0.92); color: #fff; }
+.pill.st-approved { background: rgba(34, 197, 94, 0.92); color: #031d0c; }
+.pill.fb-open { background: rgba(244, 63, 94, 0.95); color: #fff; }
+
+.card-body {
+  padding: 12px 13px 13px;
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  flex: 1;
+}
+.card-title {
+  margin: 0;
+  font-size: 14.5px;
+  font-weight: 700;
+  line-height: 1.38;
+  display: -webkit-box;
+  -webkit-line-clamp: 2;
+  -webkit-box-orient: vertical;
+  overflow: hidden;
+  cursor: pointer;
+}
+.card-meta {
+  font-size: 12px;
+  color: var(--muted);
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px 10px;
+  font-variant-numeric: tabular-nums;
+}
+.card-actions {
+  margin-top: auto;
+  padding-top: 6px;
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
+.btn-open {
+  flex: 1;
+  min-height: 42px;
+  border-radius: 10px;
+  background: rgba(56, 189, 248, 0.14);
+  border: 1px solid rgba(56, 189, 248, 0.42);
+  color: #bae6fd;
+  font-size: 13px;
+  font-weight: 700;
   display: inline-flex;
   align-items: center;
   justify-content: center;
+  gap: 6px;
+  white-space: nowrap;
 }
-.btn-primary { background: #38bdf8; color: #031521; }
-.btn-ghost { background: #161f33; color: #cbd5e1; border: 1px solid rgba(255,255,255,0.1); }
+.btn-open:hover { background: rgba(56, 189, 248, 0.24); }
+.btn-icon-del {
+  width: 42px;
+  height: 42px;
+  border-radius: 10px;
+  background: rgba(255, 255, 255, 0.04);
+  border: 1px solid var(--line);
+  color: var(--muted);
+  display: grid;
+  place-items: center;
+  flex-shrink: 0;
+}
+.btn-icon-del:hover {
+  background: var(--rose-soft);
+  border-color: rgba(244, 63, 94, 0.45);
+  color: #fda4af;
+}
+
+.empty-state {
+  text-align: center;
+  padding: 56px 20px;
+  background: var(--bg-2);
+  border: 1px dashed var(--line-strong);
+  border-radius: var(--radius);
+  color: var(--muted);
+}
+.empty-state h3 { margin: 0 0 8px; color: var(--text); font-size: 16px; }
+
+/* ── Full Review Theater Modal / Mobile Sheet ──────────────────────────── */
+.modal-backdrop {
+  position: fixed;
+  inset: 0;
+  z-index: 80;
+  background: rgba(3, 6, 12, 0.84);
+  backdrop-filter: blur(8px);
+  display: flex;
+  justify-content: center;
+  align-items: flex-start;
+  overflow-y: auto;
+  padding: 18px 14px calc(24px + var(--safe-b));
+}
+.review-sheet {
+  width: 100%;
+  max-width: 1240px;
+  background: var(--bg-2);
+  border: 1px solid var(--line-strong);
+  border-radius: 18px;
+  overflow: hidden;
+  box-shadow: 0 24px 80px rgba(0, 0, 0, 0.65);
+}
+.sheet-head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+  padding: 12px 16px;
+  border-bottom: 1px solid var(--line);
+  background: rgba(15, 21, 35, 0.96);
+  position: sticky;
+  top: 0;
+  z-index: 5;
+}
+.sheet-head-left {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  min-width: 0;
+}
+.btn-back {
+  min-width: 40px;
+  height: 40px;
+  padding: 0 10px;
+  border-radius: 10px;
+  background: var(--card);
+  border: 1px solid var(--line);
+  color: var(--text);
+  font-size: 13px;
+  font-weight: 700;
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+  white-space: nowrap;
+  flex-shrink: 0;
+}
+.sheet-title {
+  margin: 0;
+  font-size: 16px;
+  font-weight: 800;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+.sheet-body {
+  display: grid;
+  grid-template-columns: minmax(0, 1.38fr) minmax(340px, 0.92fr);
+  min-height: 620px;
+}
+.player-col {
+  padding: 16px;
+  border-right: 1px solid var(--line);
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+}
+.video-stage {
+  background: #020408;
+  border: 1px solid var(--line);
+  border-radius: 14px;
+  overflow: hidden;
+  display: flex;
+  justify-content: center;
+  align-items: center;
+  position: relative;
+}
+.video-stage.is-longform video {
+  width: 100%;
+  aspect-ratio: 16 / 9;
+  max-height: 64vh;
+  display: block;
+  background: #000;
+}
+.video-stage.is-shorts {
+  padding: 8px 0;
+  background: radial-gradient(circle at center, #111827 0%, #03050a 80%);
+}
+.video-stage.is-shorts video {
+  height: min(64vh, 620px);
+  width: auto;
+  max-width: 100%;
+  aspect-ratio: 9 / 16;
+  display: block;
+  border-radius: 10px;
+  background: #000;
+}
+.missing-banner {
+  padding: 10px 12px;
+  border-radius: 10px;
+  background: var(--rose-soft);
+  border: 1px solid rgba(244, 63, 94, 0.45);
+  color: #fecdd3;
+  font-size: 13px;
+}
+.quick-controls {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  flex-wrap: wrap;
+}
+.ctrl-group {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  flex-wrap: wrap;
+}
+.btn-ctrl {
+  min-height: 40px;
+  padding: 0 11px;
+  border-radius: 10px;
+  background: var(--card);
+  border: 1px solid var(--line);
+  font-size: 12.5px;
+  font-weight: 700;
+  white-space: nowrap;
+  font-variant-numeric: tabular-nums;
+}
+.btn-ctrl.active {
+  background: var(--cyan-soft);
+  border-color: rgba(56, 189, 248, 0.6);
+  color: #bae6fd;
+}
+.btn-tag-now {
+  min-height: 42px;
+  padding: 0 14px;
+  border-radius: 10px;
+  background: linear-gradient(135deg, #f59e0b 0%, #f43f5e 100%);
+  color: #fff;
+  font-size: 13px;
+  font-weight: 800;
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  white-space: nowrap;
+  box-shadow: 0 4px 16px rgba(244, 63, 94, 0.3);
+}
+
+.section-label {
+  font-size: 11.5px;
+  font-weight: 700;
+  color: var(--muted);
+  letter-spacing: 0.02em;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+}
+.version-strip {
+  display: flex;
+  align-items: center;
+  gap: 7px;
+  overflow-x: auto;
+  padding-bottom: 3px;
+  scrollbar-width: none;
+}
+.version-strip::-webkit-scrollbar { display: none; }
+.ver-pill {
+  min-height: 40px;
+  padding: 0 13px;
+  border-radius: 10px;
+  background: var(--card);
+  border: 1px solid var(--line);
+  color: var(--muted);
+  font-size: 13px;
+  font-weight: 800;
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  white-space: nowrap;
+  flex-shrink: 0;
+}
+.ver-pill.active {
+  background: var(--cyan-soft);
+  border-color: var(--cyan);
+  color: #e0f2fe;
+}
+.ver-pill .v-agent {
+  font-size: 10.5px;
+  font-weight: 700;
+  opacity: 0.85;
+}
+.ver-meta-box {
+  background: var(--card);
+  border: 1px solid var(--line);
+  border-radius: 12px;
+  padding: 11px 13px;
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+  font-size: 12.5px;
+}
+.ver-meta-top {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  flex-wrap: wrap;
+}
+.ver-file {
+  color: var(--muted);
+  font-family: ui-monospace, SFMono-Regular, Consolas, monospace;
+  font-size: 11.5px;
+  word-break: break-all;
+}
+.status-row {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  flex-wrap: wrap;
+  padding-top: 4px;
+}
+.status-pills {
+  display: flex;
+  gap: 6px;
+  flex-wrap: wrap;
+}
+.st-btn {
+  min-height: 38px;
+  padding: 0 12px;
+  border-radius: 9px;
+  background: var(--card);
+  border: 1px solid var(--line);
+  color: var(--muted);
+  font-size: 12.5px;
+  font-weight: 700;
+  white-space: nowrap;
+}
+.st-btn.active[data-st="pending"] { background: rgba(148,163,184,0.2); border-color: #94a3b8; color: #fff; }
+.st-btn.active[data-st="changes_requested"] { background: var(--rose-soft); border-color: var(--rose); color: #fda4af; }
+.st-btn.active[data-st="approved"] { background: var(--green-soft); border-color: var(--green); color: #86efac; }
+.danger-actions {
+  display: flex;
+  gap: 6px;
+  flex-wrap: wrap;
+}
+.btn-danger-sm {
+  min-height: 38px;
+  padding: 0 11px;
+  border-radius: 9px;
+  background: rgba(244, 63, 94, 0.1);
+  border: 1px solid rgba(244, 63, 94, 0.35);
+  color: #fda4af;
+  font-size: 12px;
+  font-weight: 700;
+  white-space: nowrap;
+}
+.btn-danger-sm:hover { background: rgba(244, 63, 94, 0.22); }
+
+/* ── Feedback Panel ────────────────────────────────────────────────────── */
+.fb-col {
+  padding: 16px;
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+  background: rgba(9, 13, 22, 0.72);
+}
+.agent-sync-note {
+  background: rgba(56, 189, 248, 0.08);
+  border: 1px solid rgba(56, 189, 248, 0.25);
+  border-radius: 10px;
+  padding: 9px 11px;
+  font-size: 12px;
+  color: #bae6fd;
+  line-height: 1.45;
+}
+.composer {
+  background: var(--card);
+  border: 1px solid var(--line);
+  border-radius: 12px;
+  padding: 11px;
+  display: flex;
+  flex-direction: column;
+  gap: 9px;
+}
+.cat-row {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  flex-wrap: wrap;
+}
+.cat-btn {
+  min-height: 34px;
+  padding: 0 10px;
+  border-radius: 8px;
+  background: var(--bg-2);
+  border: 1px solid var(--line);
+  color: var(--muted);
+  font-size: 12px;
+  font-weight: 700;
+  white-space: nowrap;
+}
+.cat-btn.active[data-cat="fix"] { background: var(--rose-soft); border-color: var(--rose); color: #fda4af; }
+.cat-btn.active[data-cat="keep"] { background: var(--green-soft); border-color: var(--green); color: #86efac; }
+.cat-btn.active[data-cat="approve"] { background: var(--cyan-soft); border-color: var(--cyan); color: #bae6fd; }
+.cat-btn.active[data-cat="note"] { background: rgba(148,163,184,0.2); border-color: #94a3b8; color: #f8fafc; }
+
+.tc-bar {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  flex-wrap: wrap;
+}
+.tc-tag {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  padding: 4px 10px;
+  border-radius: 8px;
+  background: var(--amber-soft);
+  border: 1px solid rgba(245, 158, 11, 0.45);
+  color: #fcd34d;
+  font-size: 12px;
+  font-weight: 800;
+  font-variant-numeric: tabular-nums;
+}
+.tc-clear {
+  font-size: 14px;
+  font-weight: 800;
+  color: #fde68a;
+  padding: 0 3px;
+}
+.composer textarea {
+  width: 100%;
+  min-height: 74px;
+  resize: vertical;
+  background: var(--bg-2);
+  border: 1px solid var(--line);
+  border-radius: 10px;
+  padding: 10px 12px;
+  font-size: 16px; /* Prevents iOS Safari auto-zoom */
+  line-height: 1.45;
+  outline: none;
+}
+.composer textarea:focus { border-color: var(--cyan); }
+.composer-foot {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+}
+.btn-submit {
+  min-height: 44px;
+  padding: 0 18px;
+  border-radius: 10px;
+  background: var(--cyan);
+  color: #031521;
+  font-size: 14px;
+  font-weight: 800;
+  white-space: nowrap;
+}
+.btn-submit:disabled { opacity: 0.45; cursor: not-allowed; }
+
+.thread-head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+}
+.thread-list {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  max-height: 420px;
+  overflow-y: auto;
+  padding-right: 2px;
+}
+.cm-card {
+  background: var(--card);
+  border: 1px solid var(--line);
+  border-radius: 11px;
+  padding: 10px 11px;
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+}
+.cm-card.resolved {
+  opacity: 0.68;
+  border-style: dashed;
+}
+.cm-top {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 6px;
+  flex-wrap: wrap;
+}
+.cm-badges {
+  display: flex;
+  align-items: center;
+  gap: 5px;
+  flex-wrap: wrap;
+}
+.tc-jump {
+  padding: 3px 8px;
+  border-radius: 6px;
+  background: var(--amber-soft);
+  border: 1px solid rgba(245, 158, 11, 0.45);
+  color: #fde68a;
+  font-size: 11.5px;
+  font-weight: 800;
+  font-variant-numeric: tabular-nums;
+  white-space: nowrap;
+}
+.tc-jump:hover { background: rgba(245, 158, 11, 0.3); }
+.cm-text {
+  font-size: 13.5px;
+  line-height: 1.5;
+  white-space: pre-wrap;
+}
+.cm-reply {
+  background: rgba(34, 197, 94, 0.1);
+  border-left: 3px solid var(--green);
+  border-radius: 6px;
+  padding: 7px 9px;
+  font-size: 12.5px;
+  color: #dcfce7;
+  line-height: 1.45;
+}
+.cm-foot {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  font-size: 11px;
+  color: var(--dim);
+}
+.cm-btns {
+  display: flex;
+  gap: 6px;
+}
+.btn-cm-mini {
+  min-height: 30px;
+  padding: 0 9px;
+  border-radius: 7px;
+  background: var(--bg-2);
+  border: 1px solid var(--line);
+  color: var(--muted);
+  font-size: 11.5px;
+  font-weight: 700;
+  white-space: nowrap;
+}
+.btn-cm-mini:hover { color: var(--text); border-color: var(--line-strong); }
+.btn-cm-mini.del:hover { color: #fda4af; border-color: var(--rose); }
+
+/* ── PIN Gate & Small Modals ───────────────────────────────────────────── */
+.center-modal {
+  position: fixed;
+  inset: 0;
+  z-index: 100;
+  background: rgba(4, 7, 13, 0.92);
+  backdrop-filter: blur(12px);
+  display: grid;
+  place-items: center;
+  padding: 18px;
+}
+.dialog-card {
+  width: 100%;
+  max-width: 420px;
+  background: var(--bg-2);
+  border: 1px solid var(--line-strong);
+  border-radius: 18px;
+  padding: 22px;
+  box-shadow: 0 24px 70px rgba(0, 0, 0, 0.7);
+}
+.dialog-card.wide { max-width: 780px; }
+.dialog-card h2 {
+  margin: 0 0 8px;
+  font-size: 18px;
+  font-weight: 800;
+}
+.dialog-card p {
+  margin: 0 0 14px;
+  font-size: 13.5px;
+  color: var(--muted);
+  line-height: 1.5;
+}
+.pin-input {
+  width: 100%;
+  min-height: 54px;
+  text-align: center;
+  letter-spacing: 0.45em;
+  font-size: 24px;
+  font-weight: 800;
+  background: var(--bg);
+  border: 1px solid var(--line-strong);
+  border-radius: 12px;
+  margin-bottom: 12px;
+  outline: none;
+}
+.pin-input:focus { border-color: var(--cyan); }
+.btn-full {
+  width: 100%;
+  min-height: 48px;
+  border-radius: 12px;
+  background: var(--cyan);
+  color: #031521;
+  font-size: 15px;
+  font-weight: 800;
+}
+.err-msg {
+  color: #fda4af;
+  font-size: 13px;
+  margin-top: 10px;
+  text-align: center;
+}
+.check-danger {
+  display: flex;
+  align-items: flex-start;
+  gap: 10px;
+  background: rgba(244, 63, 94, 0.08);
+  border: 1px solid rgba(244, 63, 94, 0.35);
+  border-radius: 11px;
+  padding: 11px;
+  font-size: 13px;
+  color: #fecdd3;
+  margin-bottom: 16px;
+  cursor: pointer;
+}
+.check-danger input { width: 18px; height: 18px; margin-top: 2px; flex-shrink: 0; accent-color: var(--rose); }
+.dialog-actions {
+  display: flex;
+  justify-content: flex-end;
+  gap: 8px;
+}
+.btn-cancel {
+  min-height: 44px;
+  padding: 0 16px;
+  border-radius: 10px;
+  background: var(--card);
+  border: 1px solid var(--line);
+  font-size: 14px;
+  font-weight: 700;
+}
+.btn-confirm-del {
+  min-height: 44px;
+  padding: 0 18px;
+  border-radius: 10px;
+  background: var(--rose);
+  color: #fff;
+  font-size: 14px;
+  font-weight: 800;
+}
+.inbox-pre {
+  background: #060910;
+  border: 1px solid var(--line);
+  border-radius: 12px;
+  padding: 13px;
+  font-family: ui-monospace, SFMono-Regular, Consolas, monospace;
+  font-size: 12px;
+  line-height: 1.55;
+  color: #cbd5e1;
+  max-height: 56vh;
+  overflow: auto;
+  white-space: pre-wrap;
+  word-break: break-word;
+  margin: 0 0 14px;
+}
+
+.toast {
+  position: fixed;
+  left: 50%;
+  bottom: calc(20px + var(--safe-b));
+  transform: translateX(-50%);
+  z-index: 120;
+  background: #0f172a;
+  border: 1px solid var(--cyan);
+  color: #e0f2fe;
+  padding: 10px 16px;
+  border-radius: 99px;
+  font-size: 13px;
+  font-weight: 700;
+  box-shadow: 0 10px 30px rgba(0, 0, 0, 0.55);
+  white-space: nowrap;
+  max-width: calc(100vw - 28px);
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+/* ── Responsive Breakpoints (Tablet & Mobile) ──────────────────────────── */
+@media (max-width: 1080px) {
+  .grid { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+  .sheet-body { grid-template-columns: 1fr; }
+  .player-col { border-right: none; border-bottom: 1px solid var(--line); }
+  .thread-list { max-height: none; }
+}
+@media (max-width: 680px) {
+  .kpi-strip { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 8px; }
+  .grid { grid-template-columns: 1fr; gap: 12px; }
+  .topbar-inner { gap: 8px; }
+  .brand-title { font-size: 14px; }
+  .btn-top .hide-xs { display: none; }
+  .btn-top { padding: 0 10px; }
+  .modal-backdrop { display: block; padding: 0; overflow-y: auto; -webkit-overflow-scrolling: touch; }
+  .review-sheet { border-radius: 0; border: none; min-height: 100dvh; overflow: visible; }
+  .sheet-head { padding: calc(10px + var(--safe-t)) 12px 10px; }
+  .player-col, .fb-col { padding: 12px; }
+  .video-stage.is-shorts video { height: min(58vh, 520px); }
+  .search-box { max-width: none; width: 100%; }
+}
 </style>
 </head>
 <body>
-  <main class="card">
-    <div class="logo" aria-hidden="true">
-      <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><polygon points="6 4 20 12 6 20 6 4"/></svg>
+
+<header class="topbar">
+  <div class="topbar-inner">
+    <div class="brand">
+      <div class="brand-mark" aria-hidden="true">
+        <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><polygon points="6 4 20 12 6 20 6 4"/></svg>
+      </div>
+      <div style="min-width:0">
+        <div class="brand-title">ONE FOR ALL 영상 마스터</div>
+        <div class="brand-sub">
+          <span class="live-dot"></span>
+          <span id="connLabel">실시간 자동동기화</span>
+        </div>
+      </div>
     </div>
-    <h1 id="title">영상 검수 마스터 허브 연결 중…</h1>
-    <div id="spinner" class="spinner"></div>
-    <p id="desc">최신 보안 터널 주소를 확인하고 검수 화면으로 바로 이동합니다.</p>
-    <div id="offlineBox" class="actions" hidden>
-      <button id="btnRetry" class="btn btn-primary" type="button">지금 다시 연결</button>
-      <a class="btn btn-ghost" href="http://127.0.0.1:8890/">같은 PC라면 로컬 직결 열기 (8890)</a>
+    <div class="top-actions">
+      <button id="btnInbox" class="btn-top" type="button" title="에이전트 피드백 인박스 보기">
+        <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M21 15a2 2 0 0 1-2 2H7l-4 4V5a2 2 0 0 1 2-2h14a2 2 0 0 1 2 2z"/></svg>
+        <span class="hide-xs">피드백 인박스</span>
+        <span id="openBadge" class="badge-cnt" hidden>0</span>
+      </button>
+      <button id="btnRescan" class="btn-top" type="button" title="새 완성 영상 즉시 스캔">
+        <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><polyline points="23 4 23 10 17 10"/><path d="M20.49 15a9 9 0 1 1-2.12-9.36L23 10"/></svg>
+        <span class="hide-xs">스캔</span>
+      </button>
     </div>
-    <div id="meta" class="meta"></div>
-  </main>
+  </div>
+</header>
+
+<main class="wrap">
+  <section class="kpi-strip" aria-label="요약 지표">
+    <div class="kpi"><div class="kpi-label">전체 영상 프로젝트</div><div id="kpiProjects" class="kpi-val">-</div></div>
+    <div class="kpi"><div class="kpi-label">누적 버전 (v1~vN)</div><div id="kpiVersions" class="kpi-val cyan">-</div></div>
+    <div class="kpi"><div class="kpi-label">미처리 피드백</div><div id="kpiOpen" class="kpi-val rose">-</div></div>
+    <div class="kpi"><div class="kpi-label">최종 승인 완료</div><div id="kpiApproved" class="kpi-val green">-</div></div>
+  </section>
+
+  <section class="toolbar" aria-label="필터 및 검색">
+    <div class="toolbar-row">
+      <div class="seg-tabs" role="tablist">
+        <button class="seg-btn active" data-fmt="all" type="button">전체 <span id="cntAll"></span></button>
+        <button class="seg-btn" data-fmt="longform" type="button">롱폼 16:9 <span id="cntLong"></span></button>
+        <button class="seg-btn" data-fmt="shorts" type="button">쇼츠 9:16 <span id="cntShort"></span></button>
+      </div>
+      <div class="search-box">
+        <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="11" cy="11" r="8"/><line x1="21" y1="21" x2="16.65" y2="16.65"/></svg>
+        <input id="searchInput" type="search" placeholder="제목·파일명·에이전트 검색..." autocomplete="off" />
+      </div>
+    </div>
+
+    <div class="chip-row">
+      <button class="chip active" data-agent="all" type="button">에이전트 전체</button>
+      <button class="chip" data-agent="claude" type="button">Claude</button>
+      <button class="chip" data-agent="gemini" type="button">Gemini</button>
+      <button class="chip" data-agent="codex" type="button">Codex</button>
+      <button class="chip" data-agent="studio" type="button">Studio</button>
+      <span class="chip-sep" aria-hidden="true"></span>
+      <button class="chip active" data-status="all" type="button">상태 전체</button>
+      <button class="chip rose" data-status="has_open" type="button">미처리 피드백</button>
+      <button class="chip" data-status="pending" type="button">검수 대기</button>
+      <button class="chip rose" data-status="changes_requested" type="button">수정 요청</button>
+      <button class="chip green" data-status="approved" type="button">최종 승인</button>
+    </div>
+  </section>
+
+  <section id="projectGrid" class="grid" aria-live="polite"></section>
+  <div id="emptyState" class="empty-state" hidden>
+    <h3>표시할 영상이 없습니다</h3>
+    <p>필터를 초기화하거나 상단 [스캔] 버튼을 눌러 새 렌더 영상을 불러오세요.</p>
+  </div>
+</main>
+
+<!-- ── Review Detail Theater Modal ──────────────────────────────────────── -->
+<div id="reviewModal" class="modal-backdrop" hidden>
+  <div class="review-sheet" role="dialog" aria-modal="true" aria-labelledby="sheetTitle">
+    <div class="sheet-head">
+      <div class="sheet-head-left">
+        <button id="btnCloseReview" class="btn-back" type="button">← 목록</button>
+        <h2 id="sheetTitle" class="sheet-title">영상 검수</h2>
+      </div>
+      <button id="btnCopyDeepLink" class="btn-top" type="button" title="현재 버전 링크 복사">링크 복사</button>
+    </div>
+
+    <div class="sheet-body">
+      <div class="player-col">
+        <div id="videoStage" class="video-stage is-longform">
+          <video id="reviewVideo" controls playsinline preload="metadata"></video>
+        </div>
+        <div id="missingBanner" class="missing-banner" hidden>
+          이 버전의 로컬 MP4 파일이 이동되었거나 삭제되었습니다. 아래 [이 버전 삭제]로 정리할 수 있습니다.
+        </div>
+
+        <div class="quick-controls">
+          <div class="ctrl-group">
+            <button id="btnBack5" class="btn-ctrl" type="button">↺ -5초</button>
+            <button id="btnFwd5" class="btn-ctrl" type="button">+5초 ↻</button>
+            <button class="btn-ctrl rate-btn" data-rate="0.75" type="button">0.75×</button>
+            <button class="btn-ctrl rate-btn active" data-rate="1" type="button">1×</button>
+            <button class="btn-ctrl rate-btn" data-rate="1.25" type="button">1.25×</button>
+            <button class="btn-ctrl rate-btn" data-rate="1.5" type="button">1.5×</button>
+          </div>
+          <button id="btnTagTime" class="btn-tag-now" type="button">⏱ 현재 시점 태그 (<span id="liveClock">00:00</span>)</button>
+        </div>
+
+        <div>
+          <div class="section-label">
+            <span>버전 이력 (수정판 자동 누적 v1 → vN)</span>
+            <span id="verCountLbl"></span>
+          </div>
+          <div id="versionStrip" class="version-strip" style="margin-top:7px"></div>
+        </div>
+
+        <div class="ver-meta-box">
+          <div class="ver-meta-top">
+            <div id="verMetaPrimary" style="font-weight:700"></div>
+            <div id="verMetaSpecs" style="color:var(--muted);font-variant-numeric:tabular-nums"></div>
+          </div>
+          <div id="verNotes" style="color:#dbeafe"></div>
+          <div id="verFile" class="ver-file"></div>
+        </div>
+
+        <div class="status-row">
+          <div class="status-pills" role="group" aria-label="검수 상태">
+            <button class="st-btn" data-st="pending" type="button">검수 대기</button>
+            <button class="st-btn" data-st="changes_requested" type="button">수정 요청</button>
+            <button class="st-btn" data-st="approved" type="button">최종 승인</button>
+          </div>
+          <div class="danger-actions">
+            <button id="btnDelVer" class="btn-danger-sm" type="button">이 버전 삭제</button>
+            <button id="btnDelProj" class="btn-danger-sm" type="button">프로젝트 삭제</button>
+          </div>
+        </div>
+      </div>
+
+      <aside class="fb-col">
+        <div class="agent-sync-note">
+          <strong>에이전트 즉시 연동</strong> · 코멘트 저장 즉시 로컬 <code>FEEDBACK_INBOX.md</code>가 갱신되어 <strong>Claude · Gemini · Codex</strong>가 타임스탬프 단위로 바로 읽고 수정할 수 있습니다.
+        </div>
+
+        <form id="commentForm" class="composer">
+          <div class="cat-row">
+            <button class="cat-btn active" data-cat="fix" type="button">수정 요청</button>
+            <button class="cat-btn" data-cat="keep" type="button">유지·칭찬</button>
+            <button class="cat-btn" data-cat="approve" type="button">승인</button>
+            <button class="cat-btn" data-cat="note" type="button">메모</button>
+          </div>
+          <div class="tc-bar">
+            <div id="tcTagBox" class="tc-tag">
+              <span id="tcTagVal">전체 구간</span>
+              <button id="btnClearTc" class="tc-clear" type="button" hidden title="시점 해제">×</button>
+            </div>
+            <button id="btnGrabTc" class="btn-cm-mini" type="button">⏱ 재생 시점 찍기</button>
+          </div>
+          <textarea id="commentInput" placeholder="예: 00:18 자막 위치 20px 올려주고 타격 효과음 더 강하게! (Ctrl+Enter 등록)"></textarea>
+          <div class="composer-foot">
+            <span id="composerTargetLbl" style="font-size:12px;color:var(--muted)">대상: v1</span>
+            <button id="btnSubmitComment" class="btn-submit" type="submit">피드백 등록</button>
+          </div>
+        </form>
+
+        <div class="thread-head">
+          <strong style="font-size:14px">피드백 스레드 (<span id="cmCount">0</span>)</strong>
+          <button id="btnToggleVerFilter" class="btn-cm-mini" type="button">전체 버전 보기</button>
+        </div>
+        <div id="commentList" class="thread-list"></div>
+      </aside>
+    </div>
+  </div>
+</div>
+
+<!-- ── 1-Time External PIN Lock Gate ────────────────────────────────────── -->
+<div id="pinGate" class="center-modal" hidden>
+  <form id="pinForm" class="dialog-card">
+    <h2>외부 접속 PIN 잠금</h2>
+    <p id="pinDesc">ONE FOR ALL 영상 검수 마스터 허브입니다. 이 기기에서 PIN을 <strong>1회만</strong> 입력하면 터널이 바뀌어도 <strong>180일간 자동 유지</strong>됩니다.</p>
+    <input id="pinInput" class="pin-input" type="password" inputmode="numeric" autocomplete="one-time-code" maxlength="16" placeholder="••••" required />
+    <button id="btnPinSubmit" class="btn-full" type="submit">잠금 해제</button>
+    <div id="pinError" class="err-msg" hidden></div>
+  </form>
+</div>
+
+<!-- ── Tunnel Reconnect / PC Sleep Gate (NEVER wipes 180-day PIN session) ─ -->
+<div id="tunnelWaitGate" class="center-modal" hidden>
+  <div class="dialog-card" role="dialog" aria-modal="true" style="text-align:center">
+    <h2 id="tunnelWaitTitle">영상 검수 마스터 허브 연결 중…</h2>
+    <p id="tunnelWaitDesc" style="margin-bottom:14px">최신 보안 터널 주소를 확인하고 있습니다. 기존 PIN 로그인은 그대로 유지됩니다.</p>
+    <div id="tunnelWaitMeta" style="font-size:12px;color:#64748b;margin-bottom:14px"></div>
+    <div style="display:flex;flex-direction:column;gap:8px">
+      <button id="btnTunnelRetry" class="btn-full" type="button">지금 다시 연결</button>
+      <a class="btn-cancel" href="http://127.0.0.1:8890/" style="display:inline-flex;align-items:center;justify-content:center;min-height:42px;text-decoration:none">같은 PC라면 로컬 직결 열기 (8890)</a>
+    </div>
+  </div>
+</div>
+
+<!-- ── Safe Delete Confirmation Modal ───────────────────────────────────── -->
+<div id="deleteModal" class="center-modal" hidden>
+  <div class="dialog-card" role="dialog" aria-modal="true">
+    <h2 id="delTitle">삭제 확인</h2>
+    <p id="delDesc"></p>
+    <label class="check-danger">
+      <input id="delSourceCheck" type="checkbox" />
+      <span><strong>PC 디스크의 원본 MP4 파일도 영구 삭제</strong><br/><span style="opacity:.82;font-size:12px">체크 해제 시 허브 목록에서만 제거되며 원본 파일은 안전하게 유지됩니다. (자동 스캔 재등록 차단)</span></span>
+    </label>
+    <div class="dialog-actions">
+      <button id="btnCancelDel" class="btn-cancel" type="button">취소</button>
+      <button id="btnConfirmDel" class="btn-confirm-del" type="button">삭제 확정</button>
+    </div>
+  </div>
+</div>
+
+<!-- ── Agent Feedback Inbox Preview Modal ───────────────────────────────── -->
+<div id="inboxModal" class="center-modal" hidden>
+  <div class="dialog-card wide" role="dialog" aria-modal="true">
+    <div style="display:flex;align-items:center;justify-content:space-between;gap:10px;margin-bottom:8px">
+      <h2 style="margin:0">에이전트 공용 피드백 인박스 (FEEDBACK_INBOX.md)</h2>
+      <button id="btnCloseInbox" class="btn-cancel" type="button" style="min-height:36px;padding:0 12px">닫기</button>
+    </div>
+    <p style="margin-bottom:10px">Claude · Gemini · Codex에게 <strong>"영상 피드백 인박스 읽고 수정해줘"</strong>라고 말하면 아래 내용을 즉시 처리합니다.</p>
+    <pre id="inboxPre" class="inbox-pre">불러오는 중...</pre>
+    <div class="dialog-actions">
+      <button id="btnCopyAgentCmd" class="btn-submit" type="button">에이전트 지시문 복사</button>
+    </div>
+  </div>
+</div>
+
+<div id="toast" class="toast" hidden></div>
 
 <script>
 (() => {
+  const TOKEN_KEY = "ofa_vrh_token_v1";
+  const COOKIE_KEY = "ofa_vrh_token_p";
+  const IDB_NAME = "ofa_vrh_auth_v1";
+  const IDB_STORE = "kv";
+  const IS_MASTER_ORIGIN = window.location.hostname.endsWith("github.io") || new URLSearchParams(window.location.search).get("master") === "1";
+
+  const state = {
+    token: "",
+    apiBase: "",
+    isMasterOrigin: IS_MASTER_ORIGIN,
+    tunnelUpdatedAt: "",
+    isLocal: false,
+    masterUrl: "https://jaegilee123.github.io/video-review-master/",
+    projects: [],
+    stats: {},
+    fmt: "all",
+    agent: "all",
+    status: "all",
+    query: "",
+    activeProjectId: null,
+    activeVer: null,
+    composerCat: "fix",
+    composerTimeSec: null,
+    onlyCurrentVerComments: false,
+    pendingDelete: null,
+  };
+
   const $ = (id) => document.getElementById(id);
 
-  async function fetchWithTimeout(url, ms = 6500) {
+  // ── Triple-Redundant 180-Day Token Persistence Vault (Fixed Origin: github.io) ──
+  function readCookieToken() {
+    try {
+      const m = document.cookie.match(new RegExp(`(?:^|;\\s*)${COOKIE_KEY}=([^;]+)`));
+      return m ? decodeURIComponent(m[1]).trim() : "";
+    } catch {
+      return "";
+    }
+  }
+  function writeCookieToken(tok) {
+    try {
+      const sec = window.location.protocol === "https:" ? "; Secure" : "";
+      if (tok) {
+        document.cookie = `${COOKIE_KEY}=${encodeURIComponent(tok)}; Path=/; Max-Age=15552000; SameSite=Lax${sec}`;
+      } else {
+        document.cookie = `${COOKIE_KEY}=; Path=/; Max-Age=0; SameSite=Lax${sec}`;
+      }
+    } catch {}
+  }
+  function openAuthIdb() {
+    return new Promise((resolve) => {
+      try {
+        if (!window.indexedDB) { resolve(null); return; }
+        const req = indexedDB.open(IDB_NAME, 1);
+        req.onupgradeneeded = () => {
+          const db = req.result;
+          if (!db.objectStoreNames.contains(IDB_STORE)) db.createObjectStore(IDB_STORE);
+        };
+        req.onsuccess = () => resolve(req.result);
+        req.onerror = () => resolve(null);
+      } catch {
+        resolve(null);
+      }
+    });
+  }
+  async function readIdbToken() {
+    const db = await openAuthIdb();
+    if (!db) return "";
+    return new Promise((resolve) => {
+      try {
+        const tx = db.transaction(IDB_STORE, "readonly");
+        const req = tx.objectStore(IDB_STORE).get(TOKEN_KEY);
+        req.onsuccess = () => resolve(typeof req.result === "string" ? req.result.trim() : "");
+        req.onerror = () => resolve("");
+      } catch {
+        resolve("");
+      }
+    });
+  }
+  async function writeIdbToken(tok) {
+    const db = await openAuthIdb();
+    if (!db) return;
+    await new Promise((resolve) => {
+      try {
+        const tx = db.transaction(IDB_STORE, "readwrite");
+        if (tok) tx.objectStore(IDB_STORE).put(tok, TOKEN_KEY);
+        else tx.objectStore(IDB_STORE).delete(TOKEN_KEY);
+        tx.oncomplete = () => resolve();
+        tx.onerror = () => resolve();
+      } catch {
+        resolve();
+      }
+    });
+  }
+  async function loadStoredToken() {
+    let lsTok = "";
+    try { lsTok = (localStorage.getItem(TOKEN_KEY) || "").trim(); } catch {}
+    const ckTok = readCookieToken();
+    const idbTok = await readIdbToken();
+    const tok = lsTok || ckTok || idbTok || "";
+    if (tok) {
+      // Self-heal all 3 vaults so future restarts/cleans never drop the 180-day session
+      if (lsTok !== tok) { try { localStorage.setItem(TOKEN_KEY, tok); } catch {} }
+      if (ckTok !== tok) writeCookieToken(tok);
+      if (idbTok !== tok) await writeIdbToken(tok);
+    }
+    return tok;
+  }
+  async function saveStoredToken(tok) {
+    const clean = (tok || "").trim();
+    state.token = clean;
+    try {
+      if (clean) localStorage.setItem(TOKEN_KEY, clean);
+      else localStorage.removeItem(TOKEN_KEY);
+    } catch {}
+    writeCookieToken(clean);
+    await writeIdbToken(clean);
+  }
+  async function clearStoredToken() {
+    await saveStoredToken("");
+  }
+
+  async function fetchWithTimeout(url, opts = {}, ms = 7500) {
     const ctrl = new AbortController();
     const timer = setTimeout(() => ctrl.abort(), ms);
     try {
-      return await fetch(url, { cache: "no-store", signal: ctrl.signal });
+      return await fetch(url, Object.assign({}, opts, { signal: ctrl.signal }));
     } finally {
       clearTimeout(timer);
     }
   }
 
-  async function connect() {
-    $("spinner").hidden = false;
-    $("offlineBox").hidden = true;
-    $("title").textContent = "영상 검수 마스터 허브 연결 중…";
-    $("desc").textContent = "최신 보안 터널 주소를 확인하고 검수 화면으로 바로 이동합니다.";
+  async function resolveApiBase(forceRefresh = false) {
+    if (!state.isMasterOrigin) {
+      state.apiBase = "";
+      return "";
+    }
+    if (state.apiBase && !forceRefresh) return state.apiBase;
+    const liveRes = await fetchWithTimeout(`./live.json?t=${Date.now()}`, { cache: "no-store" }, 6500);
+    if (!liveRes.ok) throw new Error("live.json 응답 없음");
+    const live = await liveRes.json();
+    const base = (live.tunnel_url || "").replace(/\/+$/, "");
+    state.tunnelUpdatedAt = live.updated_at || "";
+    if (!base || !base.startsWith("https://")) {
+      throw new Error("활성 터널 주소가 아직 등록되지 않았습니다.");
+    }
+    const hRes = await fetchWithTimeout(`${base}/api/health?t=${Date.now()}`, { cache: "no-store", credentials: "omit" }, 7500);
+    if (!hRes.ok) throw new Error(`터널 헬스 응답 ${hRes.status}`);
+    state.apiBase = base;
+    return base;
+  }
 
+  function showToast(msg) {
+    const el = $("toast");
+    el.textContent = msg;
+    el.hidden = false;
+    clearTimeout(showToast._t);
+    showToast._t = setTimeout(() => { el.hidden = true; }, 2600);
+  }
+
+  function esc(s) {
+    return String(s ?? "")
+      .replace(/&/g, "&amp;")
+      .replace(/</g, "&lt;")
+      .replace(/>/g, "&gt;")
+      .replace(/"/g, "&quot;");
+  }
+
+  function fmtTime(sec) {
+    if (sec === null || sec === undefined || Number.isNaN(Number(sec))) return "전체 구간";
+    const t = Math.max(0, Math.round(Number(sec)));
+    const m = Math.floor(t / 60);
+    const s = t % 60;
+    return `${String(m).padStart(2, "0")}:${String(s).padStart(2, "0")}`;
+  }
+
+  function apiUrl(path) {
+    if (!path) return "";
+    if (/^https?:\/\//i.test(path)) return path;
+    return state.apiBase ? `${state.apiBase}${path}` : path;
+  }
+
+  function withToken(url) {
+    if (!url) return "";
+    const full = apiUrl(url);
+    if (!state.token || state.isLocal) return full;
+    const sep = full.includes("?") ? "&" : "?";
+    return `${full}${sep}token=${encodeURIComponent(state.token)}`;
+  }
+
+  function isTransientTunnelStatus(st) {
+    return st === 502 || st === 503 || st === 504 || (st >= 520 && st <= 530);
+  }
+
+  async function api(path, opts = {}, _retried = false) {
+    const headers = Object.assign({ "Content-Type": "application/json" }, opts.headers || {});
+    if (state.token) headers["X-Review-Token"] = state.token;
+    const creds = state.apiBase ? "omit" : "same-origin";
+    let res;
     try {
-      const liveRes = await fetchWithTimeout(`./live.json?t=${Date.now()}`, 6000);
-      if (!liveRes.ok) throw new Error("live.json 응답 없음");
-      const live = await liveRes.json();
-      const base = (live.tunnel_url || "").replace(/\/+$/, "");
-      if (live.updated_at) {
-        $("meta").textContent = `최근 터널 갱신: ${live.updated_at}`;
+      res = await fetch(apiUrl(path), Object.assign({}, opts, { headers, credentials: creds }));
+    } catch (netErr) {
+      if (state.isMasterOrigin && !_retried) {
+        try {
+          await resolveApiBase(true);
+          return await api(path, opts, true);
+        } catch {}
       }
-      if (!base || !base.startsWith("https://")) {
-        throw new Error("활성 터널이 아직 등록되지 않았습니다.");
+      throw netErr;
+    }
+    if (isTransientTunnelStatus(res.status) && state.isMasterOrigin && !_retried) {
+      try {
+        await resolveApiBase(true);
+        return await api(path, opts, true);
+      } catch {}
+    }
+    const data = await res.json().catch(() => ({}));
+    if (res.status === 401) {
+      // ONLY wipe the 180-day token when our own server explicitly returns AUTH_REQUIRED
+      if (data && data.code === "AUTH_REQUIRED") {
+        await clearStoredToken();
+        $("pinGate").hidden = false;
       }
+      throw new Error("AUTH_REQUIRED");
+    }
+    if (!res.ok) throw new Error(data.error || `HTTP ${res.status}`);
+    return data;
+  }
 
-      const healthRes = await fetchWithTimeout(`${base}/api/health?t=${Date.now()}`, 7000);
-      if (!healthRes.ok) throw new Error(`서버 응답 코드 ${healthRes.status}`);
+  function agentLabel(a) {
+    const map = { claude: "Claude", gemini: "Gemini", codex: "Codex", studio: "Studio", auto: "Auto" };
+    return map[a] || a || "Studio";
+  }
 
-      const target = `${base}/${window.location.search || ""}${window.location.hash || ""}`;
-      $("title").textContent = "연결 성공! 이동 중…";
-      window.location.replace(target);
-    } catch (err) {
-      $("spinner").hidden = true;
-      $("offlineBox").hidden = false;
-      $("title").textContent = "작업 PC 검수 서버 대기 중";
-      $("desc").textContent = "작업 PC가 절전 중이거나 터널을 재연결하는 중입니다. PC가 켜지면 10초 내 자동 연결됩니다.";
-      setTimeout(connect, 8000);
+  function statusInfo(st) {
+    if (st === "changes_requested") return { cls: "st-changes", label: "수정 요청" };
+    if (st === "approved") return { cls: "st-approved", label: "최종 승인" };
+    return { cls: "st-pending", label: "검수 대기" };
+  }
+
+  function catLabel(cat) {
+    return { fix: "수정 요청", keep: "유지·칭찬", approve: "승인", note: "메모" }[cat] || cat;
+  }
+
+  function getActiveProject() {
+    return state.projects.find((p) => p.id === state.activeProjectId) || null;
+  }
+
+  function getActiveVersion(proj) {
+    if (!proj || !proj.versions || !proj.versions.length) return null;
+    return proj.versions.find((v) => v.ver === state.activeVer) || proj.versions[proj.versions.length - 1];
+  }
+
+  function filteredProjects() {
+    const q = state.query.trim().toLowerCase();
+    return state.projects.filter((p) => {
+      if (state.fmt !== "all" && p.format !== state.fmt) return false;
+      if (state.agent !== "all") {
+        const hasAg = (p.versions || []).some((v) => (v.agent || "studio") === state.agent);
+        if (!hasAg) return false;
+      }
+      if (state.status === "has_open") {
+        if (!p.open_comments_count) return false;
+      } else if (state.status !== "all" && p.status !== state.status) {
+        return false;
+      }
+      if (q) {
+        const hay = [
+          p.title, p.id,
+          ...(p.versions || []).map((v) => `${v.file_name} ${v.agent} ${v.notes}`),
+        ].join(" ").toLowerCase();
+        if (!hay.includes(q)) return false;
+      }
+      return true;
+    });
+  }
+
+  function renderKpisAndCounts() {
+    const st = state.stats || {};
+    $("kpiProjects").textContent = st.projects ?? state.projects.length;
+    $("kpiVersions").textContent = st.versions ?? 0;
+    $("kpiOpen").textContent = st.open_feedback ?? 0;
+    const approved = state.projects.filter((p) => p.status === "approved").length;
+    $("kpiApproved").textContent = approved;
+
+    $("cntAll").textContent = `(${state.projects.length})`;
+    $("cntLong").textContent = `(${st.longform ?? 0})`;
+    $("cntShort").textContent = `(${st.shorts ?? 0})`;
+
+    const openCnt = st.open_feedback ?? 0;
+    const badge = $("openBadge");
+    const btnInbox = $("btnInbox");
+    if (openCnt > 0) {
+      badge.textContent = openCnt;
+      badge.hidden = false;
+      btnInbox.classList.add("has-open");
+    } else {
+      badge.hidden = true;
+      btnInbox.classList.remove("has-open");
     }
   }
 
-  $("btnRetry").addEventListener("click", connect);
-  connect();
+  function renderGrid() {
+    renderKpisAndCounts();
+    const list = filteredProjects();
+    const grid = $("projectGrid");
+    const empty = $("emptyState");
+    if (!list.length) {
+      grid.innerHTML = "";
+      empty.hidden = false;
+      return;
+    }
+    empty.hidden = true;
+
+    grid.innerHTML = list.map((p) => {
+      const vers = p.versions || [];
+      const latest = vers[vers.length - 1] || {};
+      const isShort = p.format === "shorts";
+      const stInfo = statusInfo(p.status);
+      const tUrl = latest.thumb_url ? withToken(latest.thumb_url) : "";
+      const thumbHtml = tUrl
+        ? (isShort
+            ? `<img class="bg-blur" src="${esc(tUrl)}" alt="" loading="lazy" /><img class="fg-portrait" src="${esc(tUrl)}" alt="${esc(p.title)}" loading="lazy" />`
+            : `<img class="bg-cover" src="${esc(tUrl)}" alt="${esc(p.title)}" loading="lazy" />`)
+        : `<div class="thumb-placeholder">미리보기 없음</div>`;
+
+      const ag = latest.agent || "studio";
+      const dim = latest.width && latest.height ? `${latest.width}×${latest.height}` : "";
+      const verLabel = vers.length > 1 ? `버전 ${vers.length}개 (최신 ${latest.ver})` : `버전 ${latest.ver || "v1"}`;
+
+      return `
+        <article class="card" data-pid="${esc(p.id)}">
+          <div class="card-thumb ${isShort ? "is-shorts" : ""}" data-open="${esc(p.id)}">
+            ${thumbHtml}
+            <div class="thumb-badges-tl">
+              <span class="pill ${isShort ? "fmt-short" : "fmt-long"}">${isShort ? "쇼츠 9:16" : "롱폼 16:9"}</span>
+              <span class="pill ver">${esc(latest.ver || "v1")}</span>
+            </div>
+            <div class="thumb-badges-tr">
+              <span class="pill agent-${esc(ag)}">${esc(agentLabel(ag))}</span>
+            </div>
+            <div class="thumb-badges-bl">
+              <span class="pill ${stInfo.cls}">${stInfo.label}</span>
+              ${p.open_comments_count > 0 ? `<span class="pill fb-open">피드백 ${p.open_comments_count}</span>` : ""}
+            </div>
+            <span class="thumb-dur">${fmtTime(latest.duration_sec)}</span>
+          </div>
+          <div class="card-body">
+            <h3 class="card-title" data-open="${esc(p.id)}">${esc(p.title)}</h3>
+            <div class="card-meta">
+              <span>${esc(verLabel)}</span>
+              ${latest.size_mb ? `<span>${latest.size_mb}MB</span>` : ""}
+              ${dim ? `<span>${dim}</span>` : ""}
+              ${latest.file_mtime ? `<span>${esc(latest.file_mtime)}</span>` : ""}
+            </div>
+            <div class="card-actions">
+              <button class="btn-open" type="button" data-open="${esc(p.id)}">▶ 검수 · 피드백</button>
+              <button class="btn-icon-del" type="button" data-del-proj="${esc(p.id)}" title="프로젝트 삭제" aria-label="프로젝트 삭제">
+                <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><polyline points="3 6 5 6 21 6"/><path d="M19 6l-1 14a2 2 0 0 1-2 2H8a2 2 0 0 1-2-2L5 6"/><path d="M10 11v6"/><path d="M14 11v6"/></svg>
+              </button>
+            </div>
+          </div>
+        </article>`;
+    }).join("");
+  }
+
+  function openProject(pid, preferredVer = null) {
+    const proj = state.projects.find((p) => p.id === pid);
+    if (!proj) return;
+    state.activeProjectId = pid;
+    const vers = proj.versions || [];
+    const targetVer = (preferredVer && vers.some((v) => v.ver === preferredVer))
+      ? preferredVer
+      : (vers.length ? vers[vers.length - 1].ver : null);
+    state.activeVer = targetVer;
+    state.composerTimeSec = null;
+    updateTcTagUI();
+
+    $("reviewModal").hidden = false;
+    $("reviewModal").scrollTo({ top: 0, behavior: "instant" });
+    $("liveClock").textContent = "00:00";
+    document.body.style.overflow = "hidden";
+    renderReviewModal(true);
+    requestAnimationFrame(() => $("reviewModal").scrollTo({ top: 0, behavior: "instant" }));
+    syncUrlParams();
+  }
+
+  function closeReviewModal() {
+    const vid = $("reviewVideo");
+    try { vid.pause(); } catch {}
+    $("reviewModal").hidden = true;
+    document.body.style.overflow = "";
+    state.activeProjectId = null;
+    state.activeVer = null;
+    syncUrlParams();
+  }
+
+  function syncUrlParams() {
+    const url = new URL(window.location.href);
+    if (state.activeProjectId) {
+      url.searchParams.set("project", state.activeProjectId);
+      if (state.activeVer) url.searchParams.set("v", state.activeVer);
+    } else {
+      url.searchParams.delete("project");
+      url.searchParams.delete("v");
+    }
+    window.history.replaceState({}, "", url.toString());
+  }
+
+  function renderReviewModal(reloadVideo = false) {
+    const proj = getActiveProject();
+    if (!proj) { closeReviewModal(); return; }
+    const ver = getActiveVersion(proj);
+    if (!ver) { closeReviewModal(); return; }
+    state.activeVer = ver.ver;
+
+    $("sheetTitle").textContent = proj.title;
+    $("verCountLbl").textContent = `총 ${proj.versions.length}개 버전`;
+    $("composerTargetLbl").textContent = `대상: ${ver.ver}`;
+
+    const stage = $("videoStage");
+    stage.classList.toggle("is-shorts", proj.format === "shorts");
+    stage.classList.toggle("is-longform", proj.format !== "shorts");
+
+    $("missingBanner").hidden = ver.exists_on_disk !== false;
+
+    const vid = $("reviewVideo");
+    const desiredSrc = withToken(ver.media_url);
+    const desiredKey = `${state.apiBase}__${proj.id}__${ver.ver}`;
+    if (reloadVideo || vid.dataset.srcKey !== desiredKey) {
+      vid.dataset.srcKey = desiredKey;
+      $("liveClock").textContent = "00:00";
+      vid.poster = ver.thumb_url ? withToken(ver.thumb_url) : "";
+      vid.src = desiredSrc;
+      vid.load();
+    }
+
+    // Version strip
+    $("versionStrip").innerHTML = proj.versions.map((v) => `
+      <button class="ver-pill ${v.ver === ver.ver ? "active" : ""}" type="button" data-pick-ver="${esc(v.ver)}">
+        <span>${esc(v.ver)}</span>
+        <span class="v-agent">${esc(agentLabel(v.agent))}</span>
+      </button>
+    `).join("");
+
+    $("verMetaPrimary").textContent = `${ver.ver} · ${agentLabel(ver.agent)} · ${ver.file_mtime || ver.added_at}`;
+    $("verMetaSpecs").textContent = `${fmtTime(ver.duration_sec)} · ${ver.width}×${ver.height} · ${ver.size_mb}MB`;
+    $("verNotes").textContent = ver.notes || "";
+    $("verFile").textContent = ver.rel_path || ver.file_name || "";
+
+    document.querySelectorAll(".st-btn").forEach((b) => {
+      b.classList.toggle("active", b.dataset.st === proj.status);
+    });
+
+    renderComments(proj);
+  }
+
+  function renderComments(proj) {
+    const all = proj.comments || [];
+    const list = state.onlyCurrentVerComments
+      ? all.filter((c) => c.ver === state.activeVer)
+      : all;
+    $("cmCount").textContent = list.length;
+    $("btnToggleVerFilter").textContent = state.onlyCurrentVerComments
+      ? `${state.activeVer}만 보기 (전체로)`
+      : "전체 버전 보기";
+
+    const box = $("commentList");
+    if (!list.length) {
+      box.innerHTML = `<div style="text-align:center;padding:24px 10px;color:var(--dim);font-size:13px">아직 등록된 피드백이 없습니다.<br/>재생 중 <strong>[⏱ 현재 시점 태그]</strong>로 타임스탬프 피드백을 남겨보세요.</div>`;
+      return;
+    }
+    box.innerHTML = list.slice().reverse().map((c) => {
+      const hasTc = c.time_sec !== null && c.time_sec !== undefined;
+      const isRes = c.status === "resolved";
+      const rep = c.agent_reply;
+      return `
+        <div class="cm-card ${isRes ? "resolved" : ""}" data-cid="${esc(c.id)}">
+          <div class="cm-top">
+            <div class="cm-badges">
+              ${hasTc
+                ? `<button class="tc-jump" type="button" data-jump="${c.time_sec}" data-jump-ver="${esc(c.ver)}">⏱ ${fmtTime(c.time_sec)}</button>`
+                : `<span class="pill st-pending">전체</span>`}
+              <span class="pill ver">${esc(c.ver || "v1")}</span>
+              <span class="pill ${c.category === "fix" ? "st-changes" : c.category === "approve" ? "st-approved" : "st-pending"}">${esc(catLabel(c.category))}</span>
+              ${isRes ? `<span class="pill st-approved">반영 완료</span>` : ""}
+            </div>
+          </div>
+          <div class="cm-text">${esc(c.text)}</div>
+          ${rep && rep.text ? `<div class="cm-reply"><strong>[${esc(agentLabel(rep.agent))}${rep.resolved_in_ver ? " · " + esc(rep.resolved_in_ver) : ""}]</strong> ${esc(rep.text)}</div>` : ""}
+          <div class="cm-foot">
+            <span>${esc(c.created_at || "")} · #${esc(c.id)}</span>
+            <div class="cm-btns">
+              <button class="btn-cm-mini" type="button" data-toggle-cm="${esc(c.id)}" data-next-st="${isRes ? "open" : "resolved"}">${isRes ? "다시 열기" : "✓ 해결"}</button>
+              <button class="btn-cm-mini del" type="button" data-del-cm="${esc(c.id)}">삭제</button>
+            </div>
+          </div>
+        </div>`;
+    }).join("");
+  }
+
+  function updateTcTagUI() {
+    const has = state.composerTimeSec !== null && state.composerTimeSec !== undefined;
+    $("tcTagVal").textContent = has ? `⏱ ${fmtTime(state.composerTimeSec)}` : "전체 구간";
+    $("btnClearTc").hidden = !has;
+  }
+
+  function captureCurrentTimecode(focusInput = true) {
+    const vid = $("reviewVideo");
+    const t = Number.isFinite(vid.currentTime) ? vid.currentTime : 0;
+    state.composerTimeSec = Math.round(t * 10) / 10;
+    updateTcTagUI();
+    try { vid.pause(); } catch {}
+    if (focusInput) {
+      $("commentInput").focus();
+      $("commentInput").scrollIntoView({ behavior: "smooth", block: "center" });
+    }
+  }
+
+  function openDeleteModal(kind, pid, ver = null) {
+    const proj = state.projects.find((p) => p.id === pid);
+    if (!proj) return;
+    state.pendingDelete = { kind, pid, ver };
+    $("delSourceCheck").checked = false;
+    if (kind === "version") {
+      $("delTitle").textContent = `${ver} 버전 삭제`;
+      $("delDesc").textContent = `"${proj.title}"의 ${ver} 버전을 삭제합니다. (마지막 버전이면 프로젝트도 함께 정리됩니다.)`;
+    } else {
+      $("delTitle").textContent = "프로젝트 전체 삭제";
+      $("delDesc").textContent = `"${proj.title}" (총 ${proj.versions.length}개 버전)을 검수 허브에서 삭제합니다.`;
+    }
+    $("deleteModal").hidden = false;
+  }
+
+  async function refreshProjects(silent = false) {
+    const data = await api("/api/projects");
+    state.projects = data.projects || [];
+    state.stats = data.stats || {};
+    renderGrid();
+    if (state.activeProjectId) {
+      if (state.projects.some((p) => p.id === state.activeProjectId)) {
+        renderReviewModal(false);
+      } else {
+        closeReviewModal();
+      }
+    }
+    if (!silent) showToast("최신 영상 목록 동기화 완료");
+  }
+
+  let _tunnelRetryTimer = null;
+  async function boot() {
+    clearTimeout(_tunnelRetryTimer);
+    if (!state.token) {
+      state.token = await loadStoredToken();
+    }
+    if (state.isMasterOrigin) {
+      $("tunnelWaitTitle").textContent = "영상 검수 마스터 허브 연결 중…";
+      $("tunnelWaitDesc").textContent = "최신 보안 터널 주소를 확인하고 있습니다. 기존 PIN 로그인은 그대로 유지됩니다.";
+      $("tunnelWaitGate").hidden = false;
+      try {
+        await resolveApiBase(true);
+        $("tunnelWaitGate").hidden = true;
+      } catch (err) {
+        $("tunnelWaitTitle").textContent = "작업 PC 검수 서버 대기 중";
+        $("tunnelWaitDesc").textContent = "작업 PC가 절전 중이거나 터널을 재연결하는 중입니다. PC가 켜지면 8초 내 자동 연결되며 PIN은 유지됩니다.";
+        $("tunnelWaitMeta").textContent = state.tunnelUpdatedAt ? `최근 터널 갱신: ${state.tunnelUpdatedAt}` : String(err.message || "");
+        $("tunnelWaitGate").hidden = false;
+        _tunnelRetryTimer = setTimeout(() => boot().catch(() => {}), 8000);
+        return;
+      }
+    }
+
+    const authHeaders = state.token ? { "X-Review-Token": state.token } : {};
+    const authRes = await fetchWithTimeout(
+      apiUrl("/api/auth/status"),
+      { headers: authHeaders, credentials: state.apiBase ? "omit" : "same-origin", cache: "no-store" },
+      8000
+    );
+    if (!authRes.ok) throw new Error(`인증 상태 확인 실패 (HTTP ${authRes.status})`);
+    const auth = await authRes.json();
+    state.isLocal = Boolean(auth.is_local);
+    if (auth.master_url) state.masterUrl = auth.master_url;
+    $("connLabel").textContent = state.isLocal
+      ? "로컬 직결 (자동 인증)"
+      : state.isMasterOrigin
+        ? "외부 고정 마스터링크 (180일 유지)"
+        : "외부 HTTPS 보안 연결";
+
+    if (window.location.hostname.endsWith("trycloudflare.com")) {
+      $("pinDesc").innerHTML = `임시 터널 주소에서는 터널 재연결 시 PIN이 초기화됩니다. <strong><a href="${esc(state.masterUrl)}" style="color:var(--cyan)">고정 마스터링크(github.io)</a></strong>로 열면 180일간 자동 유지됩니다.`;
+    }
+
+    if (!auth.authenticated) {
+      // Only clear stored token when the live server explicitly rejected it
+      if (state.token && auth.pin_required) {
+        await clearStoredToken();
+      }
+      $("pinGate").hidden = false;
+      setTimeout(() => $("pinInput").focus(), 100);
+      return;
+    }
+    $("pinGate").hidden = true;
+    await refreshProjects(true);
+    handleInitialDeepLink();
+  }
+
+  $("btnTunnelRetry").addEventListener("click", () => {
+    boot().catch((err) => showToast(`재연결 실패: ${err.message}`));
+  });
+
+  // Auto-recover <video> playback seamlessly if Cloudflare tunnel rotates while tab is open
+  $("reviewVideo").addEventListener("error", async () => {
+    if (!state.isMasterOrigin || !state.activeProjectId) return;
+    const prevBase = state.apiBase;
+    try {
+      const nextBase = await resolveApiBase(true);
+      if (nextBase && nextBase !== prevBase) {
+        renderReviewModal(true);
+        showToast("새 터널로 자동 재연결됨 (로그인 유지)");
+      }
+    } catch {}
+  });
+
+  function handleInitialDeepLink() {
+    const sp = new URLSearchParams(window.location.search);
+    const pid = sp.get("project");
+    const ver = sp.get("v");
+    if (pid && state.projects.some((p) => p.id === pid)) {
+      openProject(pid, ver);
+    }
+  }
+
+  // ── Event Wiring ────────────────────────────────────────────────────────
+  $("pinForm").addEventListener("submit", async (e) => {
+    e.preventDefault();
+    $("pinError").hidden = true;
+    const pin = $("pinInput").value.trim();
+    if (!pin) return;
+    $("btnPinSubmit").disabled = true;
+    try {
+      if (state.isMasterOrigin && !state.apiBase) {
+        await resolveApiBase(true);
+      }
+      const res = await fetch(apiUrl("/api/auth/login"), {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        credentials: state.apiBase ? "omit" : "same-origin",
+        body: JSON.stringify({ pin }),
+      });
+      const data = await res.json().catch(() => ({}));
+      if (!res.ok || !data.ok) {
+        $("pinError").textContent = data.error || "PIN 인증 실패";
+        $("pinError").hidden = false;
+        $("pinInput").select();
+        return;
+      }
+      if (data.token) {
+        await saveStoredToken(data.token);
+      }
+      $("pinGate").hidden = true;
+      $("pinInput").value = "";
+      await refreshProjects(true);
+      handleInitialDeepLink();
+      showToast("잠금 해제 완료 (터널 변경 시에도 180일 유지)");
+    } finally {
+      $("btnPinSubmit").disabled = false;
+    }
+  });
+
+  document.querySelectorAll(".seg-btn").forEach((btn) => {
+    btn.addEventListener("click", () => {
+      document.querySelectorAll(".seg-btn").forEach((b) => b.classList.remove("active"));
+      btn.classList.add("active");
+      state.fmt = btn.dataset.fmt;
+      renderGrid();
+    });
+  });
+
+  document.querySelectorAll(".chip[data-agent]").forEach((btn) => {
+    btn.addEventListener("click", () => {
+      document.querySelectorAll(".chip[data-agent]").forEach((b) => b.classList.remove("active"));
+      btn.classList.add("active");
+      state.agent = btn.dataset.agent;
+      renderGrid();
+    });
+  });
+
+  document.querySelectorAll(".chip[data-status]").forEach((btn) => {
+    btn.addEventListener("click", () => {
+      document.querySelectorAll(".chip[data-status]").forEach((b) => b.classList.remove("active"));
+      btn.classList.add("active");
+      state.status = btn.dataset.status;
+      renderGrid();
+    });
+  });
+
+  $("searchInput").addEventListener("input", (e) => {
+    state.query = e.target.value;
+    renderGrid();
+  });
+
+  $("projectGrid").addEventListener("click", (e) => {
+    const delBtn = e.target.closest("[data-del-proj]");
+    if (delBtn) {
+      e.stopPropagation();
+      openDeleteModal("project", delBtn.dataset.delProj);
+      return;
+    }
+    const openEl = e.target.closest("[data-open]");
+    if (openEl) openProject(openEl.dataset.open);
+  });
+
+  $("btnRescan").addEventListener("click", async () => {
+    try {
+      const data = await api("/api/rescan", { method: "POST" });
+      state.projects = data.projects || [];
+      state.stats = data.stats || {};
+      renderGrid();
+      showToast(data.added_count > 0 ? `새 영상 ${data.added_count}건 자동 등록!` : "신규 영상 없음 (최신 상태)");
+    } catch (err) {
+      if (err.message !== "AUTH_REQUIRED") showToast(`스캔 실패: ${err.message}`);
+    }
+  });
+
+  $("btnInbox").addEventListener("click", async () => {
+    try {
+      const data = await api("/api/inbox");
+      $("inboxPre").textContent = data.markdown || "(인박스 비어 있음)";
+      $("inboxModal").hidden = false;
+    } catch (err) {
+      if (err.message !== "AUTH_REQUIRED") showToast(err.message);
+    }
+  });
+  $("btnCloseInbox").addEventListener("click", () => { $("inboxModal").hidden = true; });
+  $("inboxModal").addEventListener("click", (e) => { if (e.target === $("inboxModal")) $("inboxModal").hidden = true; });
+  $("btnCopyAgentCmd").addEventListener("click", async () => {
+    const promptTxt = "ONE-FOR-ALL/hub/video-review/FEEDBACK_INBOX.md 의 미처리 피드백을 읽고 해당 타임스탬프 수정 후 다음 버전(vN)으로 마스터링크에 등록하고 resolve 처리해줘.";
+    try {
+      await navigator.clipboard.writeText(promptTxt);
+      showToast("에이전트 지시문 복사 완료!");
+    } catch {
+      showToast("복사 권한이 없습니다.");
+    }
+  });
+
+  // Review modal events
+  $("btnCloseReview").addEventListener("click", closeReviewModal);
+  $("reviewModal").addEventListener("click", (e) => { if (e.target === $("reviewModal")) closeReviewModal(); });
+  document.addEventListener("keydown", (e) => {
+    if (e.key === "Escape") {
+      if (!$("deleteModal").hidden) $("deleteModal").hidden = true;
+      else if (!$("inboxModal").hidden) $("inboxModal").hidden = true;
+      else if (!$("reviewModal").hidden) closeReviewModal();
+    }
+  });
+
+  $("btnCopyDeepLink").addEventListener("click", async () => {
+    const link = `${state.masterUrl}?project=${encodeURIComponent(state.activeProjectId)}&v=${encodeURIComponent(state.activeVer || "v1")}`;
+    try {
+      await navigator.clipboard.writeText(link);
+      showToast("고정 마스터링크(해당 버전) 복사 완료!");
+    } catch {
+      showToast(link);
+    }
+  });
+
+  const vid = $("reviewVideo");
+  vid.addEventListener("timeupdate", () => {
+    $("liveClock").textContent = fmtTime(vid.currentTime);
+  });
+  $("btnBack5").addEventListener("click", () => { vid.currentTime = Math.max(0, (vid.currentTime || 0) - 5); });
+  $("btnFwd5").addEventListener("click", () => { vid.currentTime = Math.min(vid.duration || 9999, (vid.currentTime || 0) + 5); });
+  document.querySelectorAll(".rate-btn").forEach((b) => {
+    b.addEventListener("click", () => {
+      document.querySelectorAll(".rate-btn").forEach((x) => x.classList.remove("active"));
+      b.classList.add("active");
+      vid.playbackRate = Number(b.dataset.rate) || 1;
+    });
+  });
+
+  $("btnTagTime").addEventListener("click", () => captureCurrentTimecode(true));
+  $("btnGrabTc").addEventListener("click", () => captureCurrentTimecode(true));
+  $("btnClearTc").addEventListener("click", () => { state.composerTimeSec = null; updateTcTagUI(); });
+
+  $("versionStrip").addEventListener("click", (e) => {
+    const pill = e.target.closest("[data-pick-ver]");
+    if (!pill) return;
+    state.activeVer = pill.dataset.pickVer;
+    renderReviewModal(true);
+    syncUrlParams();
+  });
+
+  document.querySelectorAll(".st-btn").forEach((b) => {
+    b.addEventListener("click", async () => {
+      if (!state.activeProjectId) return;
+      try {
+        await api(`/api/projects/${encodeURIComponent(state.activeProjectId)}/status`, {
+          method: "PATCH",
+          body: JSON.stringify({ status: b.dataset.st }),
+        });
+        await refreshProjects(true);
+        showToast("검수 상태 저장됨");
+      } catch (err) {
+        if (err.message !== "AUTH_REQUIRED") showToast(err.message);
+      }
+    });
+  });
+
+  $("btnDelVer").addEventListener("click", () => {
+    if (state.activeProjectId && state.activeVer) openDeleteModal("version", state.activeProjectId, state.activeVer);
+  });
+  $("btnDelProj").addEventListener("click", () => {
+    if (state.activeProjectId) openDeleteModal("project", state.activeProjectId);
+  });
+
+  $("btnCancelDel").addEventListener("click", () => { $("deleteModal").hidden = true; });
+  $("deleteModal").addEventListener("click", (e) => { if (e.target === $("deleteModal")) $("deleteModal").hidden = true; });
+  $("btnConfirmDel").addEventListener("click", async () => {
+    const pd = state.pendingDelete;
+    if (!pd) return;
+    const delFile = $("delSourceCheck").checked ? "1" : "0";
+    $("btnConfirmDel").disabled = true;
+    try {
+      if (pd.kind === "version") {
+        const res = await api(`/api/projects/${encodeURIComponent(pd.pid)}/versions/${encodeURIComponent(pd.ver)}?delete_file=${delFile}`, { method: "DELETE" });
+        if (res.removed_project) closeReviewModal();
+        else state.activeVer = null;
+      } else {
+        await api(`/api/projects/${encodeURIComponent(pd.pid)}?delete_files=${delFile}`, { method: "DELETE" });
+        if (state.activeProjectId === pd.pid) closeReviewModal();
+      }
+      $("deleteModal").hidden = true;
+      await refreshProjects(true);
+      showToast("삭제 완료 (자동 재등록 차단 적용)");
+    } catch (err) {
+      if (err.message !== "AUTH_REQUIRED") showToast(`삭제 실패: ${err.message}`);
+    } finally {
+      $("btnConfirmDel").disabled = false;
+    }
+  });
+
+  document.querySelectorAll(".cat-btn").forEach((b) => {
+    b.addEventListener("click", () => {
+      document.querySelectorAll(".cat-btn").forEach((x) => x.classList.remove("active"));
+      b.classList.add("active");
+      state.composerCat = b.dataset.cat;
+    });
+  });
+
+  $("commentInput").addEventListener("keydown", (e) => {
+    if ((e.ctrlKey || e.metaKey) && e.key === "Enter") {
+      e.preventDefault();
+      $("commentForm").requestSubmit();
+    }
+  });
+
+  $("commentForm").addEventListener("submit", async (e) => {
+    e.preventDefault();
+    const text = $("commentInput").value.trim();
+    if (!text || !state.activeProjectId) return;
+    $("btnSubmitComment").disabled = true;
+    try {
+      await api(`/api/projects/${encodeURIComponent(state.activeProjectId)}/comments`, {
+        method: "POST",
+        body: JSON.stringify({
+          ver: state.activeVer,
+          time_sec: state.composerTimeSec,
+          category: state.composerCat,
+          text,
+        }),
+      });
+      $("commentInput").value = "";
+      state.composerTimeSec = null;
+      updateTcTagUI();
+      await refreshProjects(true);
+      showToast("피드백 저장 → 에이전트 인박스 즉시 반영!");
+    } catch (err) {
+      if (err.message !== "AUTH_REQUIRED") showToast(err.message);
+    } finally {
+      $("btnSubmitComment").disabled = false;
+    }
+  });
+
+  $("btnToggleVerFilter").addEventListener("click", () => {
+    state.onlyCurrentVerComments = !state.onlyCurrentVerComments;
+    const proj = getActiveProject();
+    if (proj) renderComments(proj);
+  });
+
+  $("commentList").addEventListener("click", async (e) => {
+    const jump = e.target.closest("[data-jump]");
+    if (jump) {
+      const targetVer = jump.dataset.jumpVer;
+      const targetSec = Number(jump.dataset.jump) || 0;
+      if (targetVer && targetVer !== state.activeVer) {
+        state.activeVer = targetVer;
+        renderReviewModal(true);
+        syncUrlParams();
+        vid.addEventListener("loadedmetadata", () => {
+          vid.currentTime = targetSec;
+          vid.play().catch(() => {});
+        }, { once: true });
+      } else {
+        vid.currentTime = targetSec;
+        vid.play().catch(() => {});
+      }
+      return;
+    }
+
+    const tog = e.target.closest("[data-toggle-cm]");
+    if (tog) {
+      try {
+        await api(`/api/comments/${encodeURIComponent(tog.dataset.toggleCm)}`, {
+          method: "PATCH",
+          body: JSON.stringify({ status: tog.dataset.nextSt }),
+        });
+        await refreshProjects(true);
+        showToast(tog.dataset.nextSt === "resolved" ? "해결 완료 처리됨" : "다시 미처리로 변경됨");
+      } catch (err) {
+        if (err.message !== "AUTH_REQUIRED") showToast(err.message);
+      }
+      return;
+    }
+
+    const del = e.target.closest("[data-del-cm]");
+    if (del) {
+      try {
+        await api(`/api/comments/${encodeURIComponent(del.dataset.delCm)}`, { method: "DELETE" });
+        await refreshProjects(true);
+        showToast("피드백 삭제됨");
+      } catch (err) {
+        if (err.message !== "AUTH_REQUIRED") showToast(err.message);
+      }
+    }
+  });
+
+  // Auto-refresh every 20s when modal is closed so new renders pop in automatically
+  setInterval(() => {
+    if ($("pinGate").hidden && $("tunnelWaitGate").hidden && $("reviewModal").hidden && document.visibilityState === "visible") {
+      refreshProjects(true).catch(() => {});
+    }
+  }, 20000);
+
+  window.__VIDEO_REVIEW_HUB = {
+    state,
+    refreshProjects,
+    openProject,
+    closeReviewModal,
+  };
+
+  boot().catch((err) => showToast(`초기화 오류: ${err.message}`));
 })();
 </script>
 </body>
