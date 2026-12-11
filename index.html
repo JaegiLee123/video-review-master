@@ -1312,7 +1312,8 @@ button {
     <div id="tunnelWaitMeta" style="font-size:12px;color:#64748b;margin-bottom:14px"></div>
     <div style="display:flex;flex-direction:column;gap:8px">
       <button id="btnTunnelRetry" class="btn-full" type="button">지금 다시 연결</button>
-      <a class="btn-cancel" href="http://127.0.0.1:8890/" style="display:inline-flex;align-items:center;justify-content:center;min-height:42px;text-decoration:none">같은 PC라면 로컬 직결 열기 (8890)</a>
+      <a id="directReviewLink" class="btn-cancel" hidden>영상 검수 서버로 직접 열기</a>
+      <a id="localReviewLink" class="btn-cancel" href="http://127.0.0.1:8890/" style="display:inline-flex;align-items:center;justify-content:center;min-height:42px;text-decoration:none">같은 PC라면 로컬 직결 열기 (8890)</a>
     </div>
   </div>
 </div>
@@ -1400,62 +1401,60 @@ button {
       }
     } catch {}
   }
-  function openAuthIdb() {
+  // Embedded browsers can leave an IndexedDB request pending while storage is locked.
+  function accessIdbToken(writeValue) {
     return new Promise((resolve) => {
+      let db, tx, finished = false;
+      let value = "";
+      const timer = setTimeout(() => {
+        if (tx) { try { tx.abort(); } catch {} }
+        finish();
+      }, 1200);
+      function finish(result = "") {
+        if (finished) return;
+        finished = true;
+        clearTimeout(timer);
+        if (db) db.close();
+        resolve(result);
+      }
       try {
-        if (!window.indexedDB) { resolve(null); return; }
-        const req = indexedDB.open(IDB_NAME, 1);
-        req.onupgradeneeded = () => {
-          const db = req.result;
-          if (!db.objectStoreNames.contains(IDB_STORE)) db.createObjectStore(IDB_STORE);
+        const open = indexedDB.open(IDB_NAME, 1);
+        open.onblocked = open.onerror = () => finish();
+        open.onupgradeneeded = () => {
+          if (!open.result.objectStoreNames.contains(IDB_STORE)) open.result.createObjectStore(IDB_STORE);
         };
-        req.onsuccess = () => resolve(req.result);
-        req.onerror = () => resolve(null);
-      } catch {
-        resolve(null);
-      }
-    });
-  }
-  async function readIdbToken() {
-    const db = await openAuthIdb();
-    if (!db) return "";
-    return new Promise((resolve) => {
-      try {
-        const tx = db.transaction(IDB_STORE, "readonly");
-        const req = tx.objectStore(IDB_STORE).get(TOKEN_KEY);
-        req.onsuccess = () => resolve(typeof req.result === "string" ? req.result.trim() : "");
-        req.onerror = () => resolve("");
-      } catch {
-        resolve("");
-      }
-    });
-  }
-  async function writeIdbToken(tok) {
-    const db = await openAuthIdb();
-    if (!db) return;
-    await new Promise((resolve) => {
-      try {
-        const tx = db.transaction(IDB_STORE, "readwrite");
-        if (tok) tx.objectStore(IDB_STORE).put(tok, TOKEN_KEY);
-        else tx.objectStore(IDB_STORE).delete(TOKEN_KEY);
-        tx.oncomplete = () => resolve();
-        tx.onerror = () => resolve();
-      } catch {
-        resolve();
-      }
+        open.onsuccess = () => {
+          db = open.result;
+          if (finished) { db.close(); return; }
+          try {
+            tx = db.transaction(IDB_STORE, writeValue === undefined ? "readonly" : "readwrite");
+            tx.oncomplete = () => finish(value);
+            tx.onabort = tx.onerror = () => finish();
+            const store = tx.objectStore(IDB_STORE);
+            if (writeValue === undefined) {
+              const read = store.get(TOKEN_KEY);
+              read.onsuccess = () => { value = typeof read.result === "string" ? read.result.trim() : ""; };
+            } else if (writeValue) {
+              store.put(writeValue, TOKEN_KEY);
+            } else {
+              store.delete(TOKEN_KEY);
+            }
+          } catch { finish(); }
+        };
+      } catch { finish(); }
     });
   }
   async function loadStoredToken() {
     let lsTok = "";
     try { lsTok = (localStorage.getItem(TOKEN_KEY) || "").trim(); } catch {}
     const ckTok = readCookieToken();
-    const idbTok = await readIdbToken();
+    const idbTok = await accessIdbToken();
     const tok = lsTok || ckTok || idbTok || "";
     if (tok) {
       // Self-heal all 3 vaults so future restarts/cleans never drop the 180-day session
       if (lsTok !== tok) { try { localStorage.setItem(TOKEN_KEY, tok); } catch {} }
       if (ckTok !== tok) writeCookieToken(tok);
-      if (idbTok !== tok) await writeIdbToken(tok);
+      if (idbTok !== tok) await accessIdbToken(tok);
     }
     return tok;
   }
@@ -1467,7 +1466,7 @@ button {
       else localStorage.removeItem(TOKEN_KEY);
     } catch {}
     writeCookieToken(clean);
-    await writeIdbToken(clean);
+    await accessIdbToken(clean);
   }
   async function clearStoredToken() {
     await saveStoredToken("");
@@ -1496,6 +1495,16 @@ button {
     state.tunnelUpdatedAt = live.updated_at || "";
     if (!base || !base.startsWith("https://")) {
       throw new Error("활성 터널 주소가 아직 등록되지 않았습니다.");
+    }
+    const direct = new URL(base);
+    if (direct.protocol === "https:" && /^[a-z0-9-]+\.trycloudflare\.com$/.test(direct.hostname) && !direct.username && !direct.password && !direct.port) {
+      const link = new URL("/", direct.origin);
+      const current = new URLSearchParams(location.search);
+      for (const key of ["project", "v"]) {
+        if (current.has(key)) link.searchParams.set(key, current.get(key));
+      }
+      $("directReviewLink").href = link.href;
+      $("directReviewLink").hidden = false;
     }
     const hRes = await fetchWithTimeout(`${base}/api/health?t=${Date.now()}`, { cache: "no-store", credentials: "omit" }, 7500);
     if (!hRes.ok) throw new Error(`터널 헬스 응답 ${hRes.status}`);
@@ -1551,7 +1560,10 @@ button {
     const creds = state.apiBase ? "omit" : "same-origin";
     let res;
     try {
-      res = await fetch(apiUrl(path), Object.assign({}, opts, { headers, credentials: creds }));
+      const request = Object.assign({}, opts, { headers, credentials: creds });
+      res = path === "/api/projects"
+        ? await fetchWithTimeout(apiUrl(path), request, 15000)
+        : await fetch(apiUrl(path), request);
     } catch (netErr) {
       if (state.isMasterOrigin && !_retried) {
         try {
@@ -1901,28 +1913,36 @@ button {
   }
 
   let _tunnelRetryTimer = null;
+  let connecting = false;
   async function boot() {
+    if (connecting) return;
+    connecting = true;
     clearTimeout(_tunnelRetryTimer);
-    if (!state.token) {
-      state.token = await loadStoredToken();
-    }
-    if (state.isMasterOrigin) {
-      $("tunnelWaitTitle").textContent = "영상 검수 마스터 허브 연결 중…";
-      $("tunnelWaitDesc").textContent = "최신 보안 터널 주소를 확인하고 있습니다. 기존 PIN 로그인은 그대로 유지됩니다.";
-      $("tunnelWaitGate").hidden = false;
-      try {
-        await resolveApiBase(true);
+    $("localReviewLink").hidden = !["127.0.0.1", "localhost", "[::1]"].includes(location.hostname);
+    $("tunnelWaitTitle").textContent = "영상 검수함 연결 중…";
+    $("tunnelWaitDesc").textContent = "서버 연결과 로그인 상태를 확인하고 있습니다.";
+    $("tunnelWaitMeta").textContent = "";
+    $("tunnelWaitGate").hidden = false;
+    try {
+      if (!state.token) state.token = await loadStoredToken();
+      if (state.isMasterOrigin) await resolveApiBase(true);
+      await openReviewHub();
+      $("tunnelWaitGate").hidden = true;
+    } catch (err) {
+      if (!$("pinGate").hidden && err.message === "AUTH_REQUIRED") {
         $("tunnelWaitGate").hidden = true;
-      } catch (err) {
-        $("tunnelWaitTitle").textContent = "작업 PC 검수 서버 대기 중";
-        $("tunnelWaitDesc").textContent = "작업 PC가 절전 중이거나 터널을 재연결하는 중입니다. PC가 켜지면 8초 내 자동 연결되며 PIN은 유지됩니다.";
-        $("tunnelWaitMeta").textContent = state.tunnelUpdatedAt ? `최근 터널 갱신: ${state.tunnelUpdatedAt}` : String(err.message || "");
-        $("tunnelWaitGate").hidden = false;
-        _tunnelRetryTimer = setTimeout(() => boot().catch(() => {}), 8000);
         return;
       }
+      $("tunnelWaitTitle").textContent = "영상 검수 서버에 연결하지 못했습니다";
+      $("tunnelWaitDesc").textContent = "8초 후 다시 연결합니다. 아래 버튼으로 지금 다시 시도할 수 있습니다.";
+      $("tunnelWaitMeta").textContent = String(err.message || "");
+      _tunnelRetryTimer = setTimeout(boot, 8000);
+    } finally {
+      connecting = false;
     }
+  }
 
+  async function openReviewHub() {
     const authHeaders = state.token ? { "X-Review-Token": state.token } : {};
     const authRes = await fetchWithTimeout(
       apiUrl("/api/auth/status"),
@@ -1994,7 +2014,7 @@ button {
       if (state.isMasterOrigin && !state.apiBase) {
         await resolveApiBase(true);
       }
-      const res = await fetch(apiUrl("/api/auth/login"), {
+      const res = await fetchWithTimeout(apiUrl("/api/auth/login"), {
         method: "POST",
         headers: { "Content-Type": "application/json" },
         credentials: state.apiBase ? "omit" : "same-origin",
@@ -2012,9 +2032,10 @@ button {
       }
       $("pinGate").hidden = true;
       $("pinInput").value = "";
-      await refreshProjects(true);
-      handleInitialDeepLink();
-      showToast("잠금 해제 완료 (터널 변경 시에도 180일 유지)");
+      await boot();
+    } catch {
+      $("pinError").textContent = "서버에 연결하지 못했습니다. 잠시 후 다시 시도해 주세요.";
+      $("pinError").hidden = false;
     } finally {
       $("btnPinSubmit").disabled = false;
     }
