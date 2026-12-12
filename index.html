@@ -47,7 +47,7 @@ html, body {
   font-family: "Pretendard", "SUIT", -apple-system, BlinkMacSystemFont, "Apple SD Gothic Neo", "Malgun Gothic", sans-serif;
   word-break: keep-all;
   overflow-x: hidden;
-  touch-action: pan-y;
+  touch-action: manipulation;
   -webkit-font-smoothing: antialiased;
 }
 button, input, textarea, select {
@@ -568,6 +568,7 @@ button {
   min-height: 620px;
 }
 .player-col {
+  min-width: 0;
   padding: 16px;
   border-right: 1px solid var(--line);
   display: flex;
@@ -770,6 +771,7 @@ button {
 
 /* ── Feedback Panel ────────────────────────────────────────────────────── */
 .fb-col {
+  min-width: 0;
   padding: 16px;
   display: flex;
   flex-direction: column;
@@ -1102,10 +1104,15 @@ button {
 /* ── Responsive Breakpoints (Tablet & Mobile) ──────────────────────────── */
 @media (max-width: 1080px) {
   .grid { grid-template-columns: repeat(2, minmax(0, 1fr)); }
-  .sheet-body { grid-template-columns: 1fr; }
+  .sheet-body { grid-template-columns: minmax(0, 1fr); }
   .player-col { border-right: none; border-bottom: 1px solid var(--line); }
   .thread-list { max-height: none; }
 }
+.mobile-version { display: none; }
+.review-management summary { display: none; }
+.review-management .status-row { margin-top: 8px; }
+.feedback-label { font-size: 16px; font-weight: 750; }
+.ver-meta-box, .cm-text, .cm-reply, .cm-foot { overflow-wrap: anywhere; }
 @media (max-width: 680px) {
   .kpi-strip { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 8px; }
   .grid { grid-template-columns: 1fr; gap: 12px; }
@@ -1119,6 +1126,65 @@ button {
   .player-col, .fb-col { padding: 12px; }
   .video-stage.is-shorts video { height: min(58vh, 520px); }
   .search-box { max-width: none; width: 100%; }
+  .review-sheet { padding-bottom: var(--safe-b); }
+  .sheet-head, .player-col, .fb-col {
+    padding-left: max(12px, var(--safe-l));
+    padding-right: max(12px, var(--safe-r));
+  }
+  .sheet-head-left { flex: 1; gap: 8px; }
+  .sheet-title {
+    display: -webkit-box;
+    -webkit-box-orient: vertical;
+    -webkit-line-clamp: 2;
+    white-space: normal;
+    overflow-wrap: anywhere;
+    font-size: 15px;
+    line-height: 1.35;
+  }
+  .btn-back, #btnCopyDeepLink { min-height: 44px; flex-shrink: 0; }
+  .quick-controls { display: grid; gap: 8px; }
+  .ctrl-group { display: grid; grid-template-columns: repeat(6, minmax(0, 1fr)); gap: 4px; }
+  .btn-ctrl { min-height: 44px; padding: 0 2px; }
+  .btn-tag-now { justify-content: center; min-height: 44px; }
+  .version-history, .agent-sync-note { display: none; }
+  .mobile-version {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 12px;
+    font-size: 14px;
+  }
+  .mobile-version select {
+    min-width: 0;
+    min-height: 44px;
+    max-width: 70%;
+    padding: 4px 10px;
+    border: 1px solid var(--line-strong);
+    border-radius: 9px;
+    background: var(--card);
+    font-size: 16px;
+  }
+  .review-management summary {
+    display: list-item;
+    padding: 12px 0;
+    min-height: 44px;
+    color: var(--muted);
+    font-size: 14px;
+    cursor: pointer;
+  }
+  .composer { padding: 12px; gap: 12px; }
+  .cat-row { display: grid; grid-template-columns: repeat(auto-fit, minmax(64px, 1fr)); gap: 5px; }
+  .cat-btn { min-height: 44px; font-size: 13px; padding: 0 3px; }
+  .tc-bar { justify-content: flex-start; }
+  .tc-clear { min-width: 36px; min-height: 38px; }
+  .composer textarea { min-height: 110px; line-height: 1.55; }
+  .composer-foot { flex-direction: column; align-items: stretch; }
+  .btn-submit { min-height: 48px; font-size: 16px; }
+  .thread-head, .cm-foot { flex-wrap: wrap; }
+  .btn-cm-mini, .tc-jump { min-height: 44px; font-size: 13px; }
+  .cm-card.resolved { opacity: 1; }
+  .cm-text, .cm-reply { font-size: 16px; line-height: 1.6; }
+  .cm-foot { color: var(--muted); }
 }
 </style>
 </head>
@@ -1224,10 +1290,11 @@ button {
             <button class="btn-ctrl rate-btn" data-rate="1.25" type="button">1.25×</button>
             <button class="btn-ctrl rate-btn" data-rate="1.5" type="button">1.5×</button>
           </div>
-          <button id="btnTagTime" class="btn-tag-now" type="button">⏱ 현재 시점 태그 (<span id="liveClock">00:00</span>)</button>
+          <button id="btnTagTime" class="btn-tag-now" type="button"><span id="liveClock">00:00</span>에 피드백 쓰기</button>
         </div>
 
-        <div>
+        <label class="mobile-version">검수 버전 <select id="mobileVersion"></select></label>
+        <div class="version-history">
           <div class="section-label">
             <span>버전 이력 (수정판 자동 누적 v1 → vN)</span>
             <span id="verCountLbl"></span>
@@ -1235,6 +1302,8 @@ button {
           <div id="versionStrip" class="version-strip" style="margin-top:7px"></div>
         </div>
 
+        <details class="review-management" id="reviewManagement" open>
+          <summary>버전 정보 및 검수 관리</summary>
         <div class="ver-meta-box">
           <div class="ver-meta-top">
             <div id="verMetaPrimary" style="font-weight:700"></div>
@@ -1255,6 +1324,7 @@ button {
             <button id="btnDelProj" class="btn-danger-sm" type="button">프로젝트 삭제</button>
           </div>
         </div>
+        </details>
       </div>
 
       <aside class="fb-col">
@@ -1263,6 +1333,7 @@ button {
         </div>
 
         <form id="commentForm" class="composer">
+          <label class="feedback-label" for="commentInput">피드백 작성</label>
           <div class="cat-row">
             <button class="cat-btn active" data-cat="fix" type="button">수정 요청</button>
             <button class="cat-btn" data-cat="keep" type="button">유지·칭찬</button>
@@ -1276,7 +1347,7 @@ button {
             </div>
             <button id="btnGrabTc" class="btn-cm-mini" type="button">⏱ 재생 시점 찍기</button>
           </div>
-          <textarea id="commentInput" placeholder="예: 00:18 자막 위치 20px 올려주고 타격 효과음 더 강하게! (Ctrl+Enter 등록)"></textarea>
+          <textarea id="commentInput" required placeholder="이 장면에서 어떤 점을 바꾸면 좋을까요?"></textarea>
           <div class="composer-foot">
             <span id="composerTargetLbl" style="font-size:12px;color:var(--muted)">대상: v1</span>
             <button id="btnSubmitComment" class="btn-submit" type="submit">피드백 등록</button>
@@ -1381,6 +1452,12 @@ button {
   };
 
   const $ = (id) => document.getElementById(id);
+  const phoneLayout = window.matchMedia("(max-width: 680px)");
+  function updateManagementLayout() {
+    $("reviewManagement").open = !phoneLayout.matches;
+  }
+  updateManagementLayout();
+  phoneLayout.addEventListener("change", updateManagementLayout);
 
   // ── Triple-Redundant 180-Day Token Persistence Vault (Fixed Origin: github.io) ──
   function readCookieToken() {
@@ -1807,6 +1884,9 @@ button {
         <span class="v-agent">${esc(agentLabel(v.agent))}</span>
       </button>
     `).join("");
+    $("mobileVersion").replaceChildren(...proj.versions.slice().reverse().map((v) =>
+      new Option(`${v.ver} · ${agentLabel(v.agent)}`, v.ver, false, v.ver === ver.ver)
+    ));
 
     $("verMetaPrimary").textContent = `${ver.ver} · ${agentLabel(ver.agent)} · ${ver.file_mtime || ver.added_at}`;
     $("verMetaSpecs").textContent = `${fmtTime(ver.duration_sec)} · ${ver.width}×${ver.height} · ${ver.size_mb}MB`;
@@ -1827,12 +1907,12 @@ button {
       : all;
     $("cmCount").textContent = list.length;
     $("btnToggleVerFilter").textContent = state.onlyCurrentVerComments
-      ? `${state.activeVer}만 보기 (전체로)`
-      : "전체 버전 보기";
+      ? "전체 버전 보기"
+      : `${state.activeVer} 의견만 보기`;
 
     const box = $("commentList");
     if (!list.length) {
-      box.innerHTML = `<div style="text-align:center;padding:24px 10px;color:var(--dim);font-size:13px">아직 등록된 피드백이 없습니다.<br/>재생 중 <strong>[⏱ 현재 시점 태그]</strong>로 타임스탬프 피드백을 남겨보세요.</div>`;
+      box.innerHTML = `<div style="text-align:center;padding:24px 10px;color:var(--muted);font-size:14px">아직 등록된 피드백이 없습니다.</div>`;
       return;
     }
     box.innerHTML = list.slice().reverse().map((c) => {
@@ -1877,8 +1957,8 @@ button {
     updateTcTagUI();
     try { vid.pause(); } catch {}
     if (focusInput) {
-      $("commentInput").focus();
-      $("commentInput").scrollIntoView({ behavior: "smooth", block: "center" });
+      $("commentInput").focus({ preventScroll: true });
+      $("commentInput").scrollIntoView({ behavior: phoneLayout.matches ? "auto" : "smooth", block: "center" });
     }
   }
 
@@ -2156,12 +2236,18 @@ button {
   $("btnGrabTc").addEventListener("click", () => captureCurrentTimecode(true));
   $("btnClearTc").addEventListener("click", () => { state.composerTimeSec = null; updateTcTagUI(); });
 
-  $("versionStrip").addEventListener("click", (e) => {
-    const pill = e.target.closest("[data-pick-ver]");
-    if (!pill) return;
-    state.activeVer = pill.dataset.pickVer;
+  function selectReviewVersion(ver) {
+    if (ver === state.activeVer) return;
+    state.activeVer = ver;
+    state.composerTimeSec = null;
+    updateTcTagUI();
     renderReviewModal(true);
     syncUrlParams();
+  }
+  $("mobileVersion").addEventListener("change", (e) => selectReviewVersion(e.target.value));
+  $("versionStrip").addEventListener("click", (e) => {
+    const pill = e.target.closest("[data-pick-ver]");
+    if (pill) selectReviewVersion(pill.dataset.pickVer);
   });
 
   document.querySelectorAll(".st-btn").forEach((b) => {
@@ -2267,9 +2353,7 @@ button {
       const targetVer = jump.dataset.jumpVer;
       const targetSec = Number(jump.dataset.jump) || 0;
       if (targetVer && targetVer !== state.activeVer) {
-        state.activeVer = targetVer;
-        renderReviewModal(true);
-        syncUrlParams();
+        selectReviewVersion(targetVer);
         vid.addEventListener("loadedmetadata", () => {
           vid.currentTime = targetSec;
           vid.play().catch(() => {});
