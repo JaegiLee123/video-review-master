@@ -2222,7 +2222,9 @@ body.viewer-mode .viewer-badge {
       if (data.role === "viewer") {
         state.role = "viewer";
         applyViewerModeUI(true);
-        syncUrlParams();
+        const u = new URL(window.location.href);
+        u.searchParams.set("mode", "view");
+        window.history.replaceState({}, "", u.toString());
       }
       if (data.token) {
         await saveStoredToken(data.token);
