@@ -1186,6 +1186,66 @@ button {
   .cm-text, .cm-reply { font-size: 16px; line-height: 1.6; }
   .cm-foot { color: var(--muted); }
 }
+
+/* ── Viewer-Only (Friend Share) Cinema Mode ────────────────────────────── */
+body.viewer-mode .kpi-strip,
+body.viewer-mode .chip-row,
+body.viewer-mode #btnInbox,
+body.viewer-mode #btnRescan,
+body.viewer-mode #btnShareViewerHub,
+body.viewer-mode #btnCopyViewerLink,
+body.viewer-mode .btn-icon-del,
+body.viewer-mode .thumb-badges-tr,
+body.viewer-mode .thumb-badges-bl,
+body.viewer-mode .fb-col,
+body.viewer-mode #btnTagTime,
+body.viewer-mode #reviewManagement,
+body.viewer-mode #missingBanner {
+  display: none !important;
+}
+body.viewer-mode .review-sheet {
+  max-width: 1020px;
+}
+body.viewer-mode .sheet-body {
+  grid-template-columns: minmax(0, 1fr);
+  min-height: auto;
+}
+body.viewer-mode .player-col {
+  border-right: none;
+}
+body.viewer-mode .video-stage.is-longform video {
+  max-height: 74vh;
+}
+body.viewer-mode .video-stage.is-shorts video {
+  height: min(74vh, 680px);
+}
+body.viewer-mode .version-history.single-ver,
+body.viewer-mode .mobile-version.single-ver {
+  display: none !important;
+}
+.viewer-badge {
+  display: none;
+  align-items: center;
+  gap: 6px;
+  min-height: 34px;
+  padding: 0 11px;
+  border-radius: 99px;
+  background: var(--cyan-soft);
+  border: 1px solid rgba(56, 189, 248, 0.45);
+  color: #bae6fd;
+  font-size: 12px;
+  font-weight: 700;
+  white-space: nowrap;
+}
+body.viewer-mode .viewer-badge {
+  display: inline-flex;
+}
+.sheet-head-actions {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  flex-shrink: 0;
+}
 </style>
 </head>
 <body>
@@ -1197,7 +1257,7 @@ button {
         <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><polygon points="6 4 20 12 6 20 6 4"/></svg>
       </div>
       <div style="min-width:0">
-        <div class="brand-title">ONE FOR ALL 영상 마스터</div>
+        <div id="brandTitle" class="brand-title">ONE FOR ALL 영상 마스터</div>
         <div class="brand-sub">
           <span class="live-dot"></span>
           <span id="connLabel">실시간 자동동기화</span>
@@ -1205,6 +1265,11 @@ button {
       </div>
     </div>
     <div class="top-actions">
+      <span class="viewer-badge">시청 전용</span>
+      <button id="btnShareViewerHub" class="btn-top" type="button" title="친구 공유용 시청자 전용 링크 복사">
+        <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="18" cy="5" r="3"/><circle cx="6" cy="12" r="3"/><circle cx="18" cy="19" r="3"/><line x1="8.59" y1="13.51" x2="15.42" y2="17.49"/><line x1="15.41" y1="6.51" x2="8.59" y2="10.49"/></svg>
+        <span class="hide-xs">시청 공유</span>
+      </button>
       <button id="btnInbox" class="btn-top" type="button" title="에이전트 피드백 인박스 보기">
         <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M21 15a2 2 0 0 1-2 2H7l-4 4V5a2 2 0 0 1 2-2h14a2 2 0 0 1 2 2z"/></svg>
         <span class="hide-xs">피드백 인박스</span>
@@ -1269,7 +1334,10 @@ button {
         <button id="btnCloseReview" class="btn-back" type="button">← 목록</button>
         <h2 id="sheetTitle" class="sheet-title">영상 검수</h2>
       </div>
-      <button id="btnCopyDeepLink" class="btn-top" type="button" title="현재 버전 링크 복사">링크 복사</button>
+      <div class="sheet-head-actions">
+        <button id="btnCopyViewerLink" class="btn-top" type="button" title="시청자 전용(피드백 불가) 공유 링크 복사">시청 링크</button>
+        <button id="btnCopyDeepLink" class="btn-top" type="button" title="현재 버전 링크 복사">링크 복사</button>
+      </div>
     </div>
 
     <div class="sheet-body">
@@ -1293,10 +1361,10 @@ button {
           <button id="btnTagTime" class="btn-tag-now" type="button"><span id="liveClock">00:00</span>에 피드백 쓰기</button>
         </div>
 
-        <label class="mobile-version">검수 버전 <select id="mobileVersion"></select></label>
-        <div class="version-history">
+        <label id="mobileVersionWrap" class="mobile-version"><span id="mobileVerLabel">검수 버전</span> <select id="mobileVersion"></select></label>
+        <div id="versionHistoryBox" class="version-history">
           <div class="section-label">
-            <span>버전 이력 (수정판 자동 누적 v1 → vN)</span>
+            <span id="verHistoryHeading">버전 이력 (수정판 자동 누적 v1 → vN)</span>
             <span id="verCountLbl"></span>
           </div>
           <div id="versionStrip" class="version-strip" style="margin-top:7px"></div>
@@ -1367,7 +1435,7 @@ button {
 <!-- ── 1-Time External PIN Lock Gate ────────────────────────────────────── -->
 <div id="pinGate" class="center-modal" hidden>
   <form id="pinForm" class="dialog-card">
-    <h2>외부 접속 PIN 잠금</h2>
+    <h2 id="pinTitle">외부 접속 PIN 잠금</h2>
     <p id="pinDesc">ONE FOR ALL 영상 검수 마스터 허브입니다. 이 기기에서 PIN을 <strong>1회만</strong> 입력하면 터널이 바뀌어도 <strong>180일간 자동 유지</strong>됩니다.</p>
     <input id="pinInput" class="pin-input" type="password" inputmode="numeric" autocomplete="one-time-code" maxlength="16" placeholder="••••" required />
     <button id="btnPinSubmit" class="btn-full" type="submit">잠금 해제</button>
@@ -1424,14 +1492,17 @@ button {
 
 <script>
 (() => {
-  const TOKEN_KEY = "ofa_vrh_token_v1";
-  const COOKIE_KEY = "ofa_vrh_token_p";
+  const URL_MODE_VIEW = new URLSearchParams(window.location.search).get("mode") === "view";
+  const TOKEN_KEY = URL_MODE_VIEW ? "ofa_vrh_viewer_token_v1" : "ofa_vrh_token_v1";
+  const COOKIE_KEY = URL_MODE_VIEW ? "ofa_vrh_viewer_token_p" : "ofa_vrh_token_p";
   const IDB_NAME = "ofa_vrh_auth_v1";
   const IDB_STORE = "kv";
   const IS_MASTER_ORIGIN = window.location.hostname.endsWith("github.io") || new URLSearchParams(window.location.search).get("master") === "1";
 
   const state = {
     token: "",
+    role: URL_MODE_VIEW ? "viewer" : "",
+    isViewerMode: URL_MODE_VIEW,
     apiBase: "",
     isMasterOrigin: IS_MASTER_ORIGIN,
     tunnelUpdatedAt: "",
@@ -1451,7 +1522,27 @@ button {
     pendingDelete: null,
   };
 
+  function applyViewerModeUI(enabled) {
+    state.isViewerMode = Boolean(enabled);
+    document.body.classList.toggle("viewer-mode", state.isViewerMode);
+    if (state.isViewerMode) {
+      document.title = "ONE FOR ALL — 영상 갤러리 (시청 전용)";
+      if ($("brandTitle")) $("brandTitle").textContent = "ONE FOR ALL 영상 갤러리";
+      if ($("searchInput")) $("searchInput").placeholder = "영상 제목 검색...";
+      if ($("mobileVerLabel")) $("mobileVerLabel").textContent = "버전 선택";
+      if ($("verHistoryHeading")) $("verHistoryHeading").textContent = "버전 선택";
+      if ($("pinTitle")) $("pinTitle").textContent = "시청자 전용 입장";
+      if ($("pinDesc")) $("pinDesc").innerHTML = "영상 구경 전용 링크입니다. 공유받은 비밀번호를 입력하면 바로 시청할 수 있습니다.";
+      if ($("btnPinSubmit")) $("btnPinSubmit").textContent = "영상 보러 가기";
+      if ($("emptyState")) {
+        const p = $("emptyState").querySelector("p");
+        if (p) p.textContent = "검색어를 지우거나 전체 필터를 선택해 주세요.";
+      }
+    }
+  }
+
   const $ = (id) => document.getElementById(id);
+  applyViewerModeUI(URL_MODE_VIEW);
   const phoneLayout = window.matchMedia("(max-width: 680px)");
   function updateManagementLayout() {
     $("reviewManagement").open = !phoneLayout.matches;
@@ -1577,7 +1668,7 @@ button {
     if (direct.protocol === "https:" && /^[a-z0-9-]+\.trycloudflare\.com$/.test(direct.hostname) && !direct.username && !direct.password && !direct.port) {
       const link = new URL("/", direct.origin);
       const current = new URLSearchParams(location.search);
-      for (const key of ["project", "v"]) {
+      for (const key of ["mode", "project", "v"]) {
         if (current.has(key)) link.searchParams.set(key, current.get(key));
       }
       $("directReviewLink").href = link.href;
@@ -1634,6 +1725,7 @@ button {
   async function api(path, opts = {}, _retried = false) {
     const headers = Object.assign({ "Content-Type": "application/json" }, opts.headers || {});
     if (state.token) headers["X-Review-Token"] = state.token;
+    if (state.isViewerMode) headers["X-Review-Mode"] = "viewer";
     const creds = state.apiBase ? "omit" : "same-origin";
     let res;
     try {
@@ -1768,7 +1860,10 @@ button {
 
       const ag = latest.agent || "studio";
       const dim = latest.width && latest.height ? `${latest.width}×${latest.height}` : "";
-      const verLabel = vers.length > 1 ? `버전 ${vers.length}개 (최신 ${latest.ver})` : `버전 ${latest.ver || "v1"}`;
+      const verLabel = state.isViewerMode
+        ? (vers.length > 1 ? `버전 ${vers.length}개` : "")
+        : (vers.length > 1 ? `버전 ${vers.length}개 (최신 ${latest.ver})` : `버전 ${latest.ver || "v1"}`);
+      const openBtnLabel = state.isViewerMode ? "▶ 영상 보기" : "▶ 검수 · 피드백";
 
       return `
         <article class="card" data-pid="${esc(p.id)}">
@@ -1776,7 +1871,7 @@ button {
             ${thumbHtml}
             <div class="thumb-badges-tl">
               <span class="pill ${isShort ? "fmt-short" : "fmt-long"}">${isShort ? "쇼츠 9:16" : "롱폼 16:9"}</span>
-              <span class="pill ver">${esc(latest.ver || "v1")}</span>
+              ${(!state.isViewerMode || vers.length > 1) ? `<span class="pill ver">${esc(latest.ver || "v1")}</span>` : ""}
             </div>
             <div class="thumb-badges-tr">
               <span class="pill agent-${esc(ag)}">${esc(agentLabel(ag))}</span>
@@ -1790,13 +1885,13 @@ button {
           <div class="card-body">
             <h3 class="card-title" data-open="${esc(p.id)}">${esc(p.title)}</h3>
             <div class="card-meta">
-              <span>${esc(verLabel)}</span>
-              ${latest.size_mb ? `<span>${latest.size_mb}MB</span>` : ""}
+              ${verLabel ? `<span>${esc(verLabel)}</span>` : ""}
+              ${!state.isViewerMode && latest.size_mb ? `<span>${latest.size_mb}MB</span>` : ""}
               ${dim ? `<span>${dim}</span>` : ""}
               ${latest.file_mtime ? `<span>${esc(latest.file_mtime)}</span>` : ""}
             </div>
             <div class="card-actions">
-              <button class="btn-open" type="button" data-open="${esc(p.id)}">▶ 검수 · 피드백</button>
+              <button class="btn-open" type="button" data-open="${esc(p.id)}">${openBtnLabel}</button>
               <button class="btn-icon-del" type="button" data-del-proj="${esc(p.id)}" title="프로젝트 삭제" aria-label="프로젝트 삭제">
                 <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><polyline points="3 6 5 6 21 6"/><path d="M19 6l-1 14a2 2 0 0 1-2 2H8a2 2 0 0 1-2-2L5 6"/><path d="M10 11v6"/><path d="M14 11v6"/></svg>
               </button>
@@ -1839,6 +1934,9 @@ button {
 
   function syncUrlParams() {
     const url = new URL(window.location.href);
+    if (state.isViewerMode) {
+      url.searchParams.set("mode", "view");
+    }
     if (state.activeProjectId) {
       url.searchParams.set("project", state.activeProjectId);
       if (state.activeVer) url.searchParams.set("v", state.activeVer);
@@ -1877,27 +1975,32 @@ button {
       vid.load();
     }
 
-    // Version strip
+    // Version strip (clean in viewer mode: hide agent names, hide whole selector if only 1 version)
+    const isSingle = proj.versions.length <= 1;
+    if ($("versionHistoryBox")) $("versionHistoryBox").classList.toggle("single-ver", isSingle);
+    if ($("mobileVersionWrap")) $("mobileVersionWrap").classList.toggle("single-ver", isSingle);
     $("versionStrip").innerHTML = proj.versions.map((v) => `
       <button class="ver-pill ${v.ver === ver.ver ? "active" : ""}" type="button" data-pick-ver="${esc(v.ver)}">
         <span>${esc(v.ver)}</span>
-        <span class="v-agent">${esc(agentLabel(v.agent))}</span>
+        ${state.isViewerMode ? "" : `<span class="v-agent">${esc(agentLabel(v.agent))}</span>`}
       </button>
     `).join("");
     $("mobileVersion").replaceChildren(...proj.versions.slice().reverse().map((v) =>
-      new Option(`${v.ver} · ${agentLabel(v.agent)}`, v.ver, false, v.ver === ver.ver)
+      new Option(state.isViewerMode ? v.ver : `${v.ver} · ${agentLabel(v.agent)}`, v.ver, false, v.ver === ver.ver)
     ));
 
-    $("verMetaPrimary").textContent = `${ver.ver} · ${agentLabel(ver.agent)} · ${ver.file_mtime || ver.added_at}`;
-    $("verMetaSpecs").textContent = `${fmtTime(ver.duration_sec)} · ${ver.width}×${ver.height} · ${ver.size_mb}MB`;
-    $("verNotes").textContent = ver.notes || "";
-    $("verFile").textContent = ver.rel_path || ver.file_name || "";
+    if (!state.isViewerMode) {
+      $("verMetaPrimary").textContent = `${ver.ver} · ${agentLabel(ver.agent)} · ${ver.file_mtime || ver.added_at}`;
+      $("verMetaSpecs").textContent = `${fmtTime(ver.duration_sec)} · ${ver.width}×${ver.height} · ${ver.size_mb}MB`;
+      $("verNotes").textContent = ver.notes || "";
+      $("verFile").textContent = ver.rel_path || ver.file_name || "";
 
-    document.querySelectorAll(".st-btn").forEach((b) => {
-      b.classList.toggle("active", b.dataset.st === proj.status);
-    });
+      document.querySelectorAll(".st-btn").forEach((b) => {
+        b.classList.toggle("active", b.dataset.st === proj.status);
+      });
 
-    renderComments(proj);
+      renderComments(proj);
+    }
   }
 
   function renderComments(proj) {
@@ -2023,23 +2126,32 @@ button {
   }
 
   async function openReviewHub() {
-    const authHeaders = state.token ? { "X-Review-Token": state.token } : {};
+    const authHeaders = {};
+    if (state.token) authHeaders["X-Review-Token"] = state.token;
+    if (state.isViewerMode) authHeaders["X-Review-Mode"] = "viewer";
+    const statusPath = state.isViewerMode ? "/api/auth/status?mode=view" : "/api/auth/status";
     const authRes = await fetchWithTimeout(
-      apiUrl("/api/auth/status"),
+      apiUrl(statusPath),
       { headers: authHeaders, credentials: state.apiBase ? "omit" : "same-origin", cache: "no-store" },
       8000
     );
     if (!authRes.ok) throw new Error(`인증 상태 확인 실패 (HTTP ${authRes.status})`);
     const auth = await authRes.json();
     state.isLocal = Boolean(auth.is_local);
+    if (auth.role) state.role = auth.role;
+    if (auth.role === "viewer" || URL_MODE_VIEW) {
+      applyViewerModeUI(true);
+    }
     if (auth.master_url) state.masterUrl = auth.master_url;
-    $("connLabel").textContent = state.isLocal
-      ? "로컬 직결 (자동 인증)"
-      : state.isMasterOrigin
-        ? "외부 고정 마스터링크 (180일 유지)"
-        : "외부 HTTPS 보안 연결";
+    $("connLabel").textContent = state.isViewerMode
+      ? "시청 전용 (피드백 비활성)"
+      : state.isLocal
+        ? "로컬 직결 (자동 인증)"
+        : state.isMasterOrigin
+          ? "외부 고정 마스터링크 (180일 유지)"
+          : "외부 HTTPS 보안 연결";
 
-    if (window.location.hostname.endsWith("trycloudflare.com")) {
+    if (!state.isViewerMode && window.location.hostname.endsWith("trycloudflare.com")) {
       $("pinDesc").innerHTML = `임시 터널 주소에서는 터널 재연결 시 PIN이 초기화됩니다. <strong><a href="${esc(state.masterUrl)}" style="color:var(--cyan)">고정 마스터링크(github.io)</a></strong>로 열면 180일간 자동 유지됩니다.`;
     }
 
@@ -2098,14 +2210,19 @@ button {
         method: "POST",
         headers: { "Content-Type": "application/json" },
         credentials: state.apiBase ? "omit" : "same-origin",
-        body: JSON.stringify({ pin }),
+        body: JSON.stringify({ pin, mode: state.isViewerMode ? "viewer" : "" }),
       });
       const data = await res.json().catch(() => ({}));
       if (!res.ok || !data.ok) {
-        $("pinError").textContent = data.error || "PIN 인증 실패";
+        $("pinError").textContent = data.error || "비밀번호 인증 실패";
         $("pinError").hidden = false;
         $("pinInput").select();
         return;
+      }
+      if (data.role === "viewer") {
+        state.role = "viewer";
+        applyViewerModeUI(true);
+        syncUrlParams();
       }
       if (data.token) {
         await saveStoredToken(data.token);
@@ -2208,11 +2325,32 @@ button {
     }
   });
 
-  $("btnCopyDeepLink").addEventListener("click", async () => {
-    const link = `${state.masterUrl}?project=${encodeURIComponent(state.activeProjectId)}&v=${encodeURIComponent(state.activeVer || "v1")}`;
+  $("btnShareViewerHub").addEventListener("click", async () => {
+    const link = `${state.masterUrl}?mode=view`;
     try {
       await navigator.clipboard.writeText(link);
-      showToast("고정 마스터링크(해당 버전) 복사 완료!");
+      showToast("친구 공유용 시청자 전용 링크 복사 완료! (피드백 불가)");
+    } catch {
+      showToast(link);
+    }
+  });
+
+  $("btnCopyViewerLink").addEventListener("click", async () => {
+    const link = `${state.masterUrl}?mode=view&project=${encodeURIComponent(state.activeProjectId)}&v=${encodeURIComponent(state.activeVer || "v1")}`;
+    try {
+      await navigator.clipboard.writeText(link);
+      showToast("현재 영상 시청자 전용 링크 복사 완료! (피드백 불가)");
+    } catch {
+      showToast(link);
+    }
+  });
+
+  $("btnCopyDeepLink").addEventListener("click", async () => {
+    const modePrefix = state.isViewerMode ? "mode=view&" : "";
+    const link = `${state.masterUrl}?${modePrefix}project=${encodeURIComponent(state.activeProjectId)}&v=${encodeURIComponent(state.activeVer || "v1")}`;
+    try {
+      await navigator.clipboard.writeText(link);
+      showToast(state.isViewerMode ? "시청 전용 링크 복사 완료!" : "고정 마스터링크(해당 버전) 복사 완료!");
     } catch {
       showToast(link);
     }
