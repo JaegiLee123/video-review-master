@@ -1968,6 +1968,8 @@ body.viewer-mode .viewer-badge {
   // The page (github.io) and the video (tunnel) are different origins, so <a download> is ignored.
   // Read the file with progress and save it as a blob; very large files open directly instead.
   const DOWNLOAD_BLOB_MAX_MB = 400;
+  // KakaoTalk's built-in browser refuses blob downloads ("unsupported file"), so hand the page to the real browser.
+  const IN_KAKAO = /KAKAOTALK/i.test(navigator.userAgent);
   let activeDownload = null;
 
   function renderDownloadButton(ver) {
@@ -1978,6 +1980,7 @@ body.viewer-mode .viewer-badge {
       return;
     }
     btn.disabled = !ver || ver.exists_on_disk === false;
+    if (IN_KAKAO) { btn.textContent = "⬇ 크롬에서 열어 다운로드"; return; }
     btn.textContent = ver && ver.size_mb ? `⬇ 다운로드 (${ver.size_mb}MB)` : "⬇ 다운로드";
   }
 
@@ -2038,6 +2041,11 @@ body.viewer-mode .viewer-badge {
     const proj = getActiveProject();
     const ver = proj && getActiveVersion(proj);
     if (!ver) return;
+    if (IN_KAKAO) {
+      showToast("카톡 안에서는 저장할 수 없어 기본 브라우저로 엽니다. 안 열리면 ⋮ 메뉴의 '다른 브라우저로 열기'를 누르세요.");
+      window.location.href = `kakaotalk://web/openExternal?url=${encodeURIComponent(window.location.href)}`;
+      return;
+    }
     const url = withToken(ver.media_url);
     if (Number(ver.size_mb) > DOWNLOAD_BLOB_MAX_MB) {
       window.open(url, "_blank", "noopener");
