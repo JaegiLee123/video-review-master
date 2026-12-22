@@ -642,6 +642,20 @@ button {
   border-color: rgba(56, 189, 248, 0.6);
   color: #bae6fd;
 }
+.btn-download {
+  min-height: 42px;
+  padding: 0 14px;
+  border-radius: 10px;
+  background: rgba(56, 189, 248, 0.16);
+  border: 1px solid rgba(56, 189, 248, 0.5);
+  color: #bae6fd;
+  font-size: 13px;
+  font-weight: 750;
+  white-space: nowrap;
+  font-variant-numeric: tabular-nums;
+}
+.btn-download:hover { background: rgba(56, 189, 248, 0.26); }
+.btn-download:disabled { opacity: 0.45; cursor: not-allowed; }
 .btn-tag-now {
   min-height: 42px;
   padding: 0 14px;
@@ -1146,6 +1160,7 @@ button {
   .ctrl-group { display: grid; grid-template-columns: repeat(6, minmax(0, 1fr)); gap: 4px; }
   .btn-ctrl { min-height: 44px; padding: 0 2px; }
   .btn-tag-now { justify-content: center; min-height: 44px; }
+  .btn-download { min-height: 48px; font-size: 15px; }
   .version-history, .agent-sync-note { display: none; }
   .mobile-version {
     display: flex;
@@ -1199,6 +1214,7 @@ body.viewer-mode .thumb-badges-tr,
 body.viewer-mode .thumb-badges-bl,
 body.viewer-mode .fb-col,
 body.viewer-mode #btnTagTime,
+body.viewer-mode #btnDownload,
 body.viewer-mode #reviewManagement,
 body.viewer-mode #missingBanner {
   display: none !important;
@@ -1358,6 +1374,7 @@ body.viewer-mode .viewer-badge {
             <button class="btn-ctrl rate-btn" data-rate="1.25" type="button">1.25×</button>
             <button class="btn-ctrl rate-btn" data-rate="1.5" type="button">1.5×</button>
           </div>
+          <button id="btnDownload" class="btn-download" type="button" title="지금 보고 있는 버전의 원본 영상을 이 기기에 저장">⬇ 다운로드</button>
           <button id="btnTagTime" class="btn-tag-now" type="button"><span id="liveClock">00:00</span>에 피드백 쓰기</button>
         </div>
 
@@ -1947,6 +1964,78 @@ body.viewer-mode .viewer-badge {
     window.history.replaceState({}, "", url.toString());
   }
 
+  // ── Download ────────────────────────────────────────────────────────────
+  // The page (github.io) and the video (tunnel) are different origins, so <a download> is ignored.
+  // Read the file with progress and save it as a blob; very large files open directly instead.
+  const DOWNLOAD_BLOB_MAX_MB = 400;
+  let activeDownload = null;
+
+  function renderDownloadButton(ver) {
+    const btn = $("btnDownload");
+    if (activeDownload) {
+      btn.disabled = false;
+      btn.textContent = `받는 중 ${activeDownload.pct}% · 취소`;
+      return;
+    }
+    btn.disabled = !ver || ver.exists_on_disk === false;
+    btn.textContent = ver && ver.size_mb ? `⬇ 다운로드 (${ver.size_mb}MB)` : "⬇ 다운로드";
+  }
+
+  function refreshDownloadButton() {
+    const proj = getActiveProject();
+    renderDownloadButton(proj ? getActiveVersion(proj) : null);
+  }
+
+  async function downloadActiveVersion() {
+    if (activeDownload) { activeDownload.ctrl.abort(); return; }
+    const proj = getActiveProject();
+    const ver = proj && getActiveVersion(proj);
+    if (!ver) return;
+    const url = withToken(ver.media_url);
+    if (Number(ver.size_mb) > DOWNLOAD_BLOB_MAX_MB) {
+      window.open(url, "_blank", "noopener");
+      showToast("큰 파일이라 새 탭으로 열었습니다. 영상의 ⋮ 메뉴에서 다운로드를 누르세요.");
+      return;
+    }
+    const job = { ctrl: new AbortController(), pct: 0 };
+    activeDownload = job;
+    refreshDownloadButton();
+    try {
+      const res = await fetch(url, { signal: job.ctrl.signal, credentials: state.apiBase ? "omit" : "same-origin" });
+      if (!res.ok) {
+        const err = await res.json().catch(() => ({}));
+        throw new Error(err.error || `서버 응답 ${res.status}`);
+      }
+      const total = Number(res.headers.get("Content-Length")) || 0;
+      const reader = res.body.getReader();
+      const parts = [];
+      let got = 0;
+      for (;;) {
+        const { done, value } = await reader.read();
+        if (done) break;
+        parts.push(value);
+        got += value.length;
+        const pct = total ? Math.floor((got / total) * 100) : 0;
+        if (pct !== job.pct) { job.pct = pct; refreshDownloadButton(); }
+      }
+      if (total && got !== total) throw new Error("파일이 중간에 끊겼습니다. 다시 눌러 주세요.");
+      const blobUrl = URL.createObjectURL(new Blob(parts, { type: "video/mp4" }));
+      const a = document.createElement("a");
+      a.href = blobUrl;
+      a.download = `${proj.id}_${ver.ver}.mp4`;
+      document.body.appendChild(a);
+      a.click();
+      a.remove();
+      setTimeout(() => URL.revokeObjectURL(blobUrl), 60000);
+      showToast(`저장 완료: ${a.download}`);
+    } catch (err) {
+      showToast(err.name === "AbortError" ? "다운로드를 취소했습니다." : `다운로드 실패: ${err.message}`);
+    } finally {
+      activeDownload = null;
+      refreshDownloadButton();
+    }
+  }
+
   function renderReviewModal(reloadVideo = false) {
     const proj = getActiveProject();
     if (!proj) { closeReviewModal(); return; }
@@ -1963,6 +2052,7 @@ body.viewer-mode .viewer-badge {
     stage.classList.toggle("is-longform", proj.format !== "shorts");
 
     $("missingBanner").hidden = ver.exists_on_disk !== false;
+    renderDownloadButton(ver);
 
     const vid = $("reviewVideo");
     const desiredSrc = withToken(ver.media_url);
@@ -2346,6 +2436,8 @@ body.viewer-mode .viewer-badge {
       showToast(link);
     }
   });
+
+  $("btnDownload").addEventListener("click", downloadActiveVersion);
 
   $("btnCopyDeepLink").addEventListener("click", async () => {
     const modePrefix = state.isViewerMode ? "mode=view&" : "";
