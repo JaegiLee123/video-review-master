@@ -1986,6 +1986,53 @@ body.viewer-mode .viewer-badge {
     renderDownloadButton(proj ? getActiveVersion(proj) : null);
   }
 
+  // Our encoder leaves the MP4 creation time at 0 (year 1904). Android then stores no "date taken",
+  // so phone pickers can bury the video. Fill in the download time; picture and sound are untouched.
+  async function stampMissingDate(blob) {
+    try {
+      const now = Math.floor(Date.now() / 1000) + 2082844800; // seconds since 1904-01-01 UTC
+      const boxAt = (view, at, end) => {
+        let size = view.getUint32(at), head = 8;
+        const type = String.fromCharCode(...[4, 5, 6, 7].map((i) => view.getUint8(at + i)));
+        if (size === 1) { size = Number(view.getBigUint64(at + 8)); head = 16; }
+        if (size === 0) size = end - at;
+        if (size < head) throw new Error("bad box");
+        return { type, size, head };
+      };
+      let at = 0, moov = null;
+      while (at + 16 <= blob.size) {
+        const box = boxAt(new DataView(await blob.slice(at, at + 16).arrayBuffer()), 0, blob.size - at);
+        if (box.type === "moov") { moov = box; break; }
+        at += box.size;
+      }
+      if (!moov) return blob;
+      const buf = await blob.slice(at, at + moov.size).arrayBuffer();
+      const view = new DataView(buf);
+      let changed = false;
+      const walk = (from, end) => {
+        while (from + 8 <= end) {
+          const box = boxAt(view, from, end);
+          const body = from + box.head;
+          if (["trak", "mdia"].includes(box.type)) walk(body, from + box.size);
+          else if (["mvhd", "tkhd", "mdhd"].includes(box.type)) {
+            const wide = view.getUint8(body) === 1;
+            const created = wide ? Number(view.getBigUint64(body + 4)) : view.getUint32(body + 4);
+            if (created === 0) {
+              if (wide) { view.setBigUint64(body + 4, BigInt(now)); view.setBigUint64(body + 12, BigInt(now)); }
+              else { view.setUint32(body + 4, now); view.setUint32(body + 8, now); }
+              changed = true;
+            }
+          }
+          from += box.size;
+        }
+      };
+      walk(moov.head, moov.size);
+      return changed ? new Blob([blob.slice(0, at), buf, blob.slice(at + moov.size)], { type: blob.type }) : blob;
+    } catch {
+      return blob;
+    }
+  }
+
   async function downloadActiveVersion() {
     if (activeDownload) { activeDownload.ctrl.abort(); return; }
     const proj = getActiveProject();
@@ -2019,7 +2066,7 @@ body.viewer-mode .viewer-badge {
         if (pct !== job.pct) { job.pct = pct; refreshDownloadButton(); }
       }
       if (total && got !== total) throw new Error("파일이 중간에 끊겼습니다. 다시 눌러 주세요.");
-      const blobUrl = URL.createObjectURL(new Blob(parts, { type: "video/mp4" }));
+      const blobUrl = URL.createObjectURL(await stampMissingDate(new Blob(parts, { type: "video/mp4" })));
       const a = document.createElement("a");
       a.href = blobUrl;
       a.download = `${proj.id}_${ver.ver}.mp4`;
@@ -2027,7 +2074,7 @@ body.viewer-mode .viewer-badge {
       a.click();
       a.remove();
       setTimeout(() => URL.revokeObjectURL(blobUrl), 60000);
-      showToast(`저장 완료: ${a.download}`);
+      showToast(`저장 완료: 다운로드 폴더의 ${a.download}`);
     } catch (err) {
       showToast(err.name === "AbortError" ? "다운로드를 취소했습니다." : `다운로드 실패: ${err.message}`);
     } finally {
