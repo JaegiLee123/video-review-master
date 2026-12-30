@@ -65,9 +65,7 @@ button {
   position: sticky;
   top: 0;
   z-index: 40;
-  background: rgba(7, 10, 16, 0.88);
-  backdrop-filter: blur(14px);
-  -webkit-backdrop-filter: blur(14px);
+  background: #070a10;
   border-bottom: 1px solid var(--line);
   padding: calc(10px + var(--safe-t)) max(14px, var(--safe-r)) 10px max(14px, var(--safe-l));
 }
@@ -308,12 +306,13 @@ button {
   overflow: hidden;
   display: flex;
   flex-direction: column;
-  transition: transform 0.16s, border-color 0.16s, background 0.16s;
+  content-visibility: auto;
+  contain-intrinsic-size: auto 400px;
+  transition: border-color 0.16s, background 0.16s;
 }
 .card:hover {
   border-color: rgba(56, 189, 248, 0.4);
   background: var(--card-hover);
-  transform: translateY(-2px);
 }
 .card-thumb {
   position: relative;
@@ -335,8 +334,7 @@ button {
   width: 100%;
   height: 100%;
   object-fit: cover;
-  filter: blur(18px) brightness(0.42);
-  transform: scale(1.15);
+  opacity: 0.22;
 }
 .card-thumb.is-shorts img.fg-portrait {
   position: relative;
@@ -408,7 +406,6 @@ button {
   font-size: 11px;
   font-weight: 800;
   white-space: nowrap;
-  backdrop-filter: blur(8px);
 }
 .pill.fmt-long { background: rgba(14, 165, 233, 0.88); color: #02131d; }
 .pill.fmt-short { background: rgba(168, 85, 247, 0.9); color: #fff; }
@@ -498,13 +495,27 @@ button {
 }
 .empty-state h3 { margin: 0 0 8px; color: var(--text); font-size: 16px; }
 
+.list-more { display: grid; gap: 10px; justify-items: center; padding: 22px 0 8px; }
+.list-more .btn-old {
+  width: 100%;
+  min-height: 52px;
+  border-radius: var(--radius);
+  background: var(--card);
+  border: 1px dashed var(--line-strong);
+  color: var(--text);
+  font-size: 14px;
+  font-weight: 700;
+}
+.list-more .btn-old:hover { background: var(--card-hover); border-color: rgba(56, 189, 248, 0.5); }
+/* While a video is open the list behind it is not drawn at all. */
+body.reviewing > .wrap, body.reviewing > .topbar { visibility: hidden; }
+
 /* ── Full Review Theater Modal / Mobile Sheet ──────────────────────────── */
 .modal-backdrop {
   position: fixed;
   inset: 0;
   z-index: 80;
-  background: rgba(3, 6, 12, 0.84);
-  backdrop-filter: blur(8px);
+  background: #03060c;
   display: flex;
   justify-content: center;
   align-items: flex-start;
@@ -654,6 +665,9 @@ button {
   white-space: nowrap;
   font-variant-numeric: tabular-nums;
 }
+.btn-quality { min-height: 42px; padding: 0 14px; border-radius: 10px; background: rgba(52, 211, 153, 0.14); border: 1px solid rgba(52, 211, 153, 0.5); color: #a7f3d0; font-size: 13px; font-weight: 750; white-space: nowrap; font-variant-numeric: tabular-nums; }
+.btn-quality[hidden] { display: none; }
+.btn-quality.is-original { background: rgba(251, 191, 36, 0.14); border-color: rgba(251, 191, 36, 0.5); color: #fde68a; }
 .btn-download:hover { background: rgba(56, 189, 248, 0.26); }
 .btn-download:disabled { opacity: 0.45; cursor: not-allowed; }
 .btn-tag-now {
@@ -986,8 +1000,7 @@ button {
   position: fixed;
   inset: 0;
   z-index: 100;
-  background: rgba(4, 7, 13, 0.92);
-  backdrop-filter: blur(12px);
+  background: rgba(4, 7, 13, 0.95);
   display: grid;
   place-items: center;
   padding: 18px;
@@ -1160,7 +1173,7 @@ button {
   .ctrl-group { display: grid; grid-template-columns: repeat(6, minmax(0, 1fr)); gap: 4px; }
   .btn-ctrl { min-height: 44px; padding: 0 2px; }
   .btn-tag-now { justify-content: center; min-height: 44px; }
-  .btn-download { min-height: 48px; font-size: 15px; }
+  .btn-download, .btn-quality { min-height: 48px; font-size: 15px; }
   .version-history, .agent-sync-note { display: none; }
   .mobile-version {
     display: flex;
@@ -1335,7 +1348,11 @@ body.viewer-mode .viewer-badge {
     </div>
   </section>
 
-  <section id="projectGrid" class="grid" aria-live="polite"></section>
+  <section id="projectGrid" class="grid"></section>
+  <div id="listMore" class="list-more" hidden>
+    <span id="listSentinel" aria-hidden="true"></span>
+    <button id="btnOld" class="btn-old" type="button" hidden></button>
+  </div>
   <div id="emptyState" class="empty-state" hidden>
     <h3>표시할 영상이 없습니다</h3>
     <p>필터를 초기화하거나 상단 [스캔] 버튼을 눌러 새 렌더 영상을 불러오세요.</p>
@@ -1374,6 +1391,7 @@ body.viewer-mode .viewer-badge {
             <button class="btn-ctrl rate-btn" data-rate="1.25" type="button">1.25×</button>
             <button class="btn-ctrl rate-btn" data-rate="1.5" type="button">1.5×</button>
           </div>
+          <button id="btnQuality" class="btn-quality" type="button" title="누르면 가벼운 화질과 원본 화질을 바꿉니다" hidden>가벼운 화질</button>
           <button id="btnDownload" class="btn-download" type="button" title="지금 보고 있는 버전의 원본 영상을 이 기기에 저장">⬇ 다운로드</button>
           <button id="btnTagTime" class="btn-tag-now" type="button"><span id="liveClock">00:00</span>에 피드백 쓰기</button>
         </div>
@@ -1537,7 +1555,13 @@ body.viewer-mode .viewer-badge {
     composerTimeSec: null,
     onlyCurrentVerComments: false,
     pendingDelete: null,
+    listKey: "",
+    list: [],
+    drawn: 0,
+    showOld: false,
   };
+  const PAGE_CARDS = 24;
+  const RECENT_DAYS = 3;
 
   function applyViewerModeUI(enabled) {
     state.isViewerMode = Boolean(enabled);
@@ -1747,7 +1771,7 @@ body.viewer-mode .viewer-badge {
     let res;
     try {
       const request = Object.assign({}, opts, { headers, credentials: creds });
-      res = path === "/api/projects"
+      res = path.startsWith("/api/projects?")
         ? await fetchWithTimeout(apiUrl(path), request, 15000)
         : await fetch(apiUrl(path), request);
     } catch (netErr) {
@@ -1818,12 +1842,27 @@ body.viewer-mode .viewer-badge {
       if (q) {
         const hay = [
           p.title, p.id,
-          ...(p.versions || []).map((v) => `${v.file_name} ${v.agent} ${v.notes}`),
+          ...(p.versions || []).map((v) => `${v.rel_path || v.file_name} ${v.agent} ${v.notes}`),
         ].join(" ").toLowerCase();
         if (!hay.includes(q)) return false;
       }
       return true;
     });
+  }
+
+  // The first screen is what still needs a look: recent work, plus anything with open feedback.
+  // Older entries are not deleted. One button, any status filter or a search brings them back.
+  function isOld(p) {
+    if (p.open_comments_count > 0) return false;
+    const vers = p.versions || [];
+    const latest = vers[vers.length - 1];
+    if (!latest || latest.exists_on_disk === false) return true;
+    const at = Date.parse(String(p.updated_at || "").replace(" KST", "+09:00").replace(" ", "T"));
+    return Number.isFinite(at) && Date.now() - at > RECENT_DAYS * 86400000;
+  }
+
+  function hidesOld() {
+    return !state.isViewerMode && !state.showOld && state.status === "all" && !state.query.trim();
   }
 
   function renderKpisAndCounts() {
@@ -1851,19 +1890,44 @@ body.viewer-mode .viewer-badge {
     }
   }
 
-  function renderGrid() {
+  // keepPlace: a background refresh must not shorten the list the reader has already scrolled through.
+  function renderGrid(keepPlace = false) {
     renderKpisAndCounts();
-    const list = filteredProjects();
-    const grid = $("projectGrid");
-    const empty = $("emptyState");
-    if (!list.length) {
-      grid.innerHTML = "";
-      empty.hidden = false;
-      return;
-    }
-    empty.hidden = true;
+    const all = filteredProjects();
+    state.list = hidesOld() ? all.filter((p) => !isOld(p)) : all;
+    const old = all.length - state.list.length;
+    $("projectGrid").innerHTML = "";
+    $("emptyState").hidden = all.length > 0;
+    $("btnOld").hidden = old === 0;
+    $("btnOld").textContent = `지난 영상 ${old}편 보기`;
+    const want = keepPlace === true ? Math.max(PAGE_CARDS, state.drawn) : PAGE_CARDS;
+    state.drawn = 0;
+    drawCards(want);
+    watchEnd();
+  }
 
-    grid.innerHTML = list.map((p) => {
+  function drawCards(count) {
+    const next = state.list.slice(state.drawn, state.drawn + count);
+    if (next.length) $("projectGrid").insertAdjacentHTML("beforeend", next.map(cardHtml).join(""));
+    state.drawn += next.length;
+    $("listMore").hidden = state.drawn >= state.list.length && $("btnOld").hidden;
+  }
+
+  const moreCards = new IntersectionObserver((seen) => {
+    if (seen.some((e) => e.isIntersecting) && state.drawn < state.list.length) {
+      drawCards(PAGE_CARDS);
+      watchEnd();
+    }
+  }, { rootMargin: "800px" });
+
+  // The observer only speaks when the end of the list comes into sight. Asking again after every draw
+  // keeps the list filling when the end never left the screen (tall windows, a longer list in place).
+  function watchEnd() {
+    moreCards.unobserve($("listSentinel"));
+    moreCards.observe($("listSentinel"));
+  }
+
+  function cardHtml(p) {
       const vers = p.versions || [];
       const latest = vers[vers.length - 1] || {};
       const isShort = p.format === "shorts";
@@ -1871,8 +1935,8 @@ body.viewer-mode .viewer-badge {
       const tUrl = latest.thumb_url ? withToken(latest.thumb_url) : "";
       const thumbHtml = tUrl
         ? (isShort
-            ? `<img class="bg-blur" src="${esc(tUrl)}" alt="" loading="lazy" /><img class="fg-portrait" src="${esc(tUrl)}" alt="${esc(p.title)}" loading="lazy" />`
-            : `<img class="bg-cover" src="${esc(tUrl)}" alt="${esc(p.title)}" loading="lazy" />`)
+            ? `<img class="bg-blur" src="${esc(tUrl)}" alt="" loading="lazy" decoding="async" /><img class="fg-portrait" src="${esc(tUrl)}" alt="${esc(p.title)}" loading="lazy" decoding="async" />`
+            : `<img class="bg-cover" src="${esc(tUrl)}" alt="${esc(p.title)}" loading="lazy" decoding="async" />`)
         : `<div class="thumb-placeholder">미리보기 없음</div>`;
 
       const ag = latest.agent || "studio";
@@ -1915,7 +1979,6 @@ body.viewer-mode .viewer-badge {
             </div>
           </div>
         </article>`;
-    }).join("");
   }
 
   function openProject(pid, preferredVer = null) {
@@ -1934,6 +1997,7 @@ body.viewer-mode .viewer-badge {
     $("reviewModal").scrollTo({ top: 0, behavior: "instant" });
     $("liveClock").textContent = "00:00";
     document.body.style.overflow = "hidden";
+    document.body.classList.add("reviewing");
     renderReviewModal(true);
     requestAnimationFrame(() => $("reviewModal").scrollTo({ top: 0, behavior: "instant" }));
     syncUrlParams();
@@ -1944,6 +2008,7 @@ body.viewer-mode .viewer-badge {
     try { vid.pause(); } catch {}
     $("reviewModal").hidden = true;
     document.body.style.overflow = "";
+    document.body.classList.remove("reviewing");
     state.activeProjectId = null;
     state.activeVer = null;
     syncUrlParams();
@@ -2091,6 +2156,49 @@ body.viewer-mode .viewer-badge {
     }
   }
 
+  // ── 가벼운 화질 ── 밖에서 볼 때는 작은 사본을 튼다. 원본은 초당 14~26메가비트라 휴대폰에서 계속 멈춘다.
+  const lightReady = {};      // "프로젝트/버전/크기" → 주소
+  const lightNone = new Set();  // 사본이 필요 없거나 만들 수 없는 것
+  let lightTimer = null;
+  let lightPct = null;
+  const lightKey = (proj, ver) => `${proj.id}/${ver.ver}/${ver.size_mb}`;
+  const wantsOriginal = () => { try { return localStorage.getItem("ofa_vrh_quality") === "original"; } catch { return false; } };
+
+  function lightUrl(proj, ver) {
+    if (state.isLocal || wantsOriginal()) return "";
+    return ver.light_url || lightReady[lightKey(proj, ver)] || "";
+  }
+
+  function renderQualityButton(proj, ver) {
+    const btn = $("btnQuality");
+    const key = lightKey(proj, ver);
+    btn.hidden = state.isLocal || lightNone.has(key) || ver.exists_on_disk === false;
+    const original = wantsOriginal();
+    const ready = Boolean(ver.light_url || lightReady[key]);
+    btn.classList.toggle("is-original", original || !ready);
+    btn.textContent = original ? "원본 화질 (끊길 수 있음)" : ready ? "가벼운 화질" : `가벼운 판 만드는 중 ${lightPct || 0}%`;
+  }
+
+  // 사본이 아직 없으면 먼저 만들어 달라고 하고, 다 되면 보던 곳에서 바꿔 튼다.
+  async function pollLight() {
+    clearTimeout(lightTimer);
+    const proj = state.activeProjectId && getActiveProject();
+    const ver = proj && getActiveVersion(proj);
+    if (!ver || state.isLocal || wantsOriginal() || ver.exists_on_disk === false) return;
+    const key = lightKey(proj, ver);
+    if (ver.light_url || lightReady[key] || lightNone.has(key)) return;
+    try {
+      const r = await api(`/api/light?project=${encodeURIComponent(proj.id)}&ver=${encodeURIComponent(ver.ver)}`);
+      if (r.state === "ready" && r.url) lightReady[key] = r.url;
+      else if (r.state === "same" || r.state === "none") lightNone.add(key);
+      lightPct = r.pct || 0;
+    } catch {}
+    if (state.activeProjectId !== proj.id || state.activeVer !== ver.ver) { pollLight(); return; }
+    if (lightReady[key]) { renderReviewModal(false); showToast("끊기지 않는 가벼운 화질로 바꿨습니다"); return; }
+    renderQualityButton(proj, ver);
+    if (!lightNone.has(key)) lightTimer = setTimeout(pollLight, 4000);
+  }
+
   function renderReviewModal(reloadVideo = false) {
     const proj = getActiveProject();
     if (!proj) { closeReviewModal(); return; }
@@ -2110,15 +2218,34 @@ body.viewer-mode .viewer-badge {
     renderDownloadButton(ver);
 
     const vid = $("reviewVideo");
-    const desiredSrc = withToken(ver.media_url);
-    const desiredKey = `${state.apiBase}__${proj.id}__${ver.ver}`;
-    if (reloadVideo || vid.dataset.srcKey !== desiredKey) {
+    const small = lightUrl(proj, ver);
+    const desiredSrc = withToken(small || ver.media_url);
+    const sameVideo = `${state.apiBase}__${proj.id}__${ver.ver}`;
+    const desiredKey = `${sameVideo}__${small ? "light" : "original"}`;
+    renderQualityButton(proj, ver);
+    if (!reloadVideo && vid.dataset.srcKey !== desiredKey && (vid.dataset.srcKey || "").startsWith(`${sameVideo}__`)) {
+      // 화질만 바뀌었다. 보던 곳과 빠르기, 재생 상태를 지킨다.
+      const at = vid.currentTime || 0;
+      const rate = vid.playbackRate;
+      const playing = !vid.paused && !vid.ended;
+      vid.dataset.srcKey = desiredKey;
+      vid.src = desiredSrc;
+      vid.addEventListener("loadedmetadata", () => {
+        if (at > 0.05) vid.currentTime = at;
+        vid.playbackRate = rate;
+        if (playing) vid.play().catch(() => {});
+      }, { once: true });
+      vid.load();
+    } else if (reloadVideo || vid.dataset.srcKey !== desiredKey) {
       vid.dataset.srcKey = desiredKey;
       $("liveClock").textContent = "00:00";
       vid.poster = ver.thumb_url ? withToken(ver.thumb_url) : "";
       vid.src = desiredSrc;
       vid.load();
     }
+
+    clearTimeout(lightTimer);
+    if (!small) lightTimer = setTimeout(pollLight, 50);
 
     // Version strip (clean in viewer mode: hide agent names, hide whole selector if only 1 version)
     const isSingle = proj.versions.length <= 1;
@@ -2226,10 +2353,16 @@ body.viewer-mode .viewer-badge {
   }
 
   async function refreshProjects(silent = false) {
-    const data = await api("/api/projects");
+    const data = await api("/api/projects?lite=1");
+    const key = JSON.stringify([data.projects, data.stats]);
+    if (key === state.listKey) {
+      if (!silent) showToast("최신 영상 목록 동기화 완료");
+      return;
+    }
+    state.listKey = key;
     state.projects = data.projects || [];
     state.stats = data.stats || {};
-    renderGrid();
+    renderGrid(true);
     if (state.activeProjectId) {
       if (state.projects.some((p) => p.id === state.activeProjectId)) {
         renderReviewModal(false);
@@ -2242,6 +2375,7 @@ body.viewer-mode .viewer-badge {
 
   let _tunnelRetryTimer = null;
   let connecting = false;
+  let failedBoots = 0;
   async function boot() {
     if (connecting) return;
     connecting = true;
@@ -2252,9 +2386,12 @@ body.viewer-mode .viewer-badge {
     $("tunnelWaitMeta").textContent = "";
     $("tunnelWaitGate").hidden = false;
     try {
-      if (!state.token) state.token = await loadStoredToken();
+      // This PC needs no PIN, so do not wait for the browser's token storage here.
+      const local = ["127.0.0.1", "localhost"].includes(location.hostname) && !URL_MODE_VIEW;
+      if (!state.token && !local) state.token = await loadStoredToken();
       if (state.isMasterOrigin) await resolveApiBase(true);
       await openReviewHub();
+      failedBoots = 0;
       $("tunnelWaitGate").hidden = true;
     } catch (err) {
       if (!$("pinGate").hidden && err.message === "AUTH_REQUIRED") {
@@ -2262,9 +2399,10 @@ body.viewer-mode .viewer-badge {
         return;
       }
       $("tunnelWaitTitle").textContent = "영상 검수 서버에 연결하지 못했습니다";
-      $("tunnelWaitDesc").textContent = "8초 후 다시 연결합니다. 아래 버튼으로 지금 다시 시도할 수 있습니다.";
+      const wait = [2, 4, 8][Math.min(failedBoots++, 2)];
+      $("tunnelWaitDesc").textContent = `${wait}초 후 다시 연결합니다. 아래 버튼으로 지금 다시 시도할 수 있습니다.`;
       $("tunnelWaitMeta").textContent = String(err.message || "");
-      _tunnelRetryTimer = setTimeout(boot, 8000);
+      _tunnelRetryTimer = setTimeout(boot, wait * 1000);
     } finally {
       connecting = false;
     }
@@ -2412,10 +2550,18 @@ body.viewer-mode .viewer-badge {
     });
   });
 
+  let searchTimer = null;
   $("searchInput").addEventListener("input", (e) => {
     state.query = e.target.value;
-    renderGrid();
+    clearTimeout(searchTimer);
+    searchTimer = setTimeout(renderGrid, 120);
   });
+
+  $("btnOld").addEventListener("click", () => {
+    state.showOld = true;
+    renderGrid(true);
+  });
+  moreCards.observe($("listSentinel"));
 
   $("projectGrid").addEventListener("click", (e) => {
     const delBtn = e.target.closest("[data-del-proj]");
@@ -2431,6 +2577,7 @@ body.viewer-mode .viewer-badge {
   $("btnRescan").addEventListener("click", async () => {
     try {
       const data = await api("/api/rescan", { method: "POST" });
+      state.listKey = "";
       state.projects = data.projects || [];
       state.stats = data.stats || {};
       renderGrid();
@@ -2519,6 +2666,14 @@ body.viewer-mode .viewer-badge {
     });
   });
 
+  $("btnQuality").addEventListener("click", () => {
+    const proj = getActiveProject();
+    const ver = proj && getActiveVersion(proj);
+    if (!ver) return;
+    if (!wantsOriginal() && !lightUrl(proj, ver)) { showToast("가벼운 판을 만드는 중입니다. 다 되면 저절로 바뀝니다."); return; }
+    try { localStorage.setItem("ofa_vrh_quality", wantsOriginal() ? "light" : "original"); } catch {}
+    renderReviewModal(false);
+  });
   $("btnTagTime").addEventListener("click", () => captureCurrentTimecode(true));
   $("btnGrabTc").addEventListener("click", () => captureCurrentTimecode(true));
   $("btnClearTc").addEventListener("click", () => { state.composerTimeSec = null; updateTcTagUI(); });
